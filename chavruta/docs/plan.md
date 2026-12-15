@@ -219,6 +219,14 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 - **David on the second round (2026-12-15):** word note, pen on iPad and the API key page approved; tap-to-zoom on Vilna is fine.
   **Open: he wants the Vilna page itself replaced by a better-looking edition**, not the same scan sharpened (asked three
   times now). No yes to go live yet. Already ruled out: see "The Vilna page" in decisions.md.
+  **Best leads for the new Vilna page (found 2026-12-15, not yet viewed):**
+  - `github.com/Otzaria/tzurat_hadaf` (code MIT, Flutter): the Vilna page as live vector text, line by line, all headings and margins.
+    Reads one SQLite file `tzurat_hadaf.db` (page JSON, zstd; format in its `doc/DAF-FORMAT.md`). To check: where the db is
+    published (other Otzaria repos/releases), its licence and source, which tractates it covers. Fonts it names: OT Vilna,
+    Romm Vilna Title (licence unknown), Mekorot (free), Frank Ruhl Libre (free). Plan: port the painter to a small JS module.
+  - `github.com/yadidish/shas-page-layout-html`: ready HTML pages, Berakhot 2a-64a only, no licence on the repo;
+    fonts Mekorot Vilna (GPL v2) and Mekorot Rashi (OFL).
+  - Then: show David real pages side by side, put the best one in the trial copy, keep the scan as fallback, send pictures, ask to go live.
 - **All five changes below are built (2026-12-15)** on the trial branch; the changed pages were sent to David as pictures.
   Left: his yes to go live; a try on a real iPad with a real Apple Pencil. Then "the rest": 3+12 review questions and
   scores, Zichru public audio, memory stories.
