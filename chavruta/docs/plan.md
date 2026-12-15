@@ -219,6 +219,11 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 - **David on the second round (2026-12-15):** word note, pen on iPad and the API key page approved; tap-to-zoom on Vilna is fine.
   **Open: he wants the Vilna page itself replaced by a better-looking edition**, not the same scan sharpened (asked three
   times now). No yes to go live yet. Already ruled out: see "The Vilna page" in decisions.md.
+  **Viewed: Daf Patuach is the look to aim for** (comparison sent to David, `~/sss-design-shots/marked2/vilna-choice.jpg`). But its
+  LICENSE.txt is personal use only: no copying its data or code to another site without the author's permission. So: build our own page
+  for the Vilna view with the same free fonts (Romm Vilna Regular/Heading/Title, OFL, 3 files 174 KB from github.com/aharonium/fonts; Mekorot for
+  Rashi script, OFL) and Sefaria's text, on our daf-renderer; the scan stays one tap away. Line breaks will not match the print exactly.
+  Waiting for David: OK to download those fonts and build it. Optional: he asks the author for permission (exact line-for-line pages).
   **BEST LEAD (2026-12-15): `github.com/arieldaniely/talmud-text-viewe`** ("דף פתוח", live: arieldaniely.github.io/talmud-text-viewe):
   all Shas typeset as live text at the Vilna positions (gzip JSON per tractate in `data/NN.json.gz`, 0.5-6 MB; `app.js` 16 KB draws it),
   free fonts (Romm Vilna + Mekorot OFL, Daf Vilna GPL-3). Leaves out Mesorat HaShas / Ein Mishpat / Hagahot HaGra. To check before
