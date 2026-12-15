@@ -6,24 +6,21 @@
    settings in groups, as a phone's own; what floats is glass. */
 
 :root {
-  --paper: #fdfbf6; --desk: #f3eee3; --card: #ffffff; --rule: rgba(70, 50, 20, .10); --edge: rgba(70, 50, 20, .22);
-  --ink: #1d1914; --dim: #655b4e; --faint: #857a6c;
-  --mark: #9a3a20; --glow: #f8edd3; --fill: rgba(90, 65, 25, .075); --fill-2: rgba(90, 65, 25, .13);
-  --glass: rgba(253, 251, 246, .78);
+  /* The colours are app.css's own (David, 2026-12-15: the design, not the colours). Only what it lacked is here. */
+  --card: color-mix(in srgb, var(--desk) 55%, var(--paper));   /* a group on the paper: cream on cream, never white */
+  --fill: color-mix(in srgb, var(--ink) 7%, transparent); --fill-2: color-mix(in srgb, var(--ink) 12%, transparent);
+  --glass: color-mix(in srgb, var(--paper) 88%, transparent);
   --lift: 0 1px 2px rgba(50, 32, 8, .06), 0 12px 36px -12px rgba(50, 32, 8, .18);
   --float: 0 0 0 .5px rgba(50, 32, 8, .08), 0 4px 12px rgba(50, 32, 8, .07), 0 24px 60px -16px rgba(50, 32, 8, .30);
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238d8071' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
-  --thumb: var(--card);   /* the chosen one of a few, lying on its track */
+  --thumb: var(--paper);   /* the chosen one of a few, lying on its track */
   --spring: cubic-bezier(.22, 1, .36, 1);
   --ease: var(--spring); --t-dur: 380ms;
   --t-in: 380ms var(--spring); --t-out: 260ms cubic-bezier(.4, 0, .7, .2);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #171410; --desk: #0e0c09; --card: #211d17; --rule: rgba(255, 235, 200, .09); --edge: rgba(255, 235, 200, .20);
-    --ink: #f0e8da; --dim: #b3a898; --faint: #8f8475;
-    --mark: #e8976f; --glow: #342918; --fill: rgba(255, 235, 200, .08); --fill-2: rgba(255, 235, 200, .15);
-    --glass: rgba(27, 23, 18, .78); --thumb: #4d4538;
+    --thumb: #4d4538;
     --lift: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 36px -12px rgba(0, 0, 0, .6);
     --float: 0 0 0 .5px rgba(255, 235, 200, .12), 0 24px 60px -16px rgba(0, 0, 0, .8);
   }
@@ -98,7 +95,7 @@ footer { background: var(--paper); border-top: 0; box-shadow: 0 -1px 0 var(--rul
 .hold { border: 0; background: var(--card); }
 
 /* ---- panels: grouped, as a phone's own settings ------------------------------- */
-.panel { background: var(--desk); border: 0; box-shadow: none; padding: 22px 20px 48px; }
+.panel { background: var(--paper); border: 0; box-shadow: none; padding: 22px 20px 48px; }
 .panel h2 { font-family: var(--ui); font-size: 26px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; margin-bottom: 4px; padding-inline-end: 44px; }
 .panel .sub { font-size: 13px; color: var(--faint); margin-bottom: 18px; }
 .over .close { top: 20px; width: 32px; height: 32px; border: 0; background: var(--fill-2); color: var(--dim); box-shadow: none; }
@@ -190,10 +187,10 @@ body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz 
   .tab[aria-pressed="true"] { color: var(--mark); }
   .player:not([hidden]) { background: var(--fill); border-radius: 18px; }
 
-  .over .panel { border-radius: 22px 22px 0 0; padding: 34px 16px 32px; background: var(--desk);
+  .over .panel { border-radius: 22px 22px 0 0; padding: 34px 16px 32px; background: var(--paper);
     box-shadow: 0 -.5px 0 var(--rule), 0 -20px 50px -20px rgba(30, 18, 4, .35); }
   .over .close { top: 24px; inset-inline-end: 16px; background: var(--fill-2); }
-  .picker { border-radius: 22px 22px 0 0; background: var(--desk); }
+  .picker { border-radius: 22px 22px 0 0; background: var(--paper); }
   .pick-title { font-family: var(--ui); font-size: 24px; font-weight: 700; letter-spacing: -.015em; }
   .picker .pick { background: var(--card); padding-inline: 16px; }
   .picker .pick label { display: block; }
@@ -202,7 +199,7 @@ body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz 
   .picker .pick:nth-of-type(1) { border-radius: 16px 16px 0 0; }
   .picker .pick:nth-of-type(3) { border-radius: 0 0 16px 16px; }
   .picker .today { border-radius: 16px; min-height: 52px; background: var(--ink); color: var(--paper); }
-  .say-form { background: var(--desk); box-shadow: none; }
+  .say-form { background: var(--paper); box-shadow: none; }
   .say-form + .grp { margin-top: 44px; }
   /* A word's card stands just above the tabs: the microphone stays in reach. */
   .word-card { inset-inline: 10px; width: auto; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); top: auto !important; left: 10px !important;
