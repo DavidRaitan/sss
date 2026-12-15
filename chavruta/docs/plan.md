@@ -123,3 +123,36 @@ will not be what was planned for.
 Disagreement moved from late to Week 2 deliberately. It is the reason the
 product exists, it is the thing most likely not to work, and it is the cheapest
 to test before voice is in the way.
+
+## Next (David, 2026-12-08): word lookup and the Zichru review
+
+- **Word lookup:** tap a word on the daf to see its meaning (Jastrow, through Sefaria),
+  with an on/off switch in Settings.
+- **Zichru review, inside the app:** after each daf, hear that daf's Zichru shiur, answer
+  3 questions on it, then 12 on the 4 dafim before it (3 each), 15 in all. (David,
+  2026-12-15, by voice; the 4 x 3 split is our reading of it. Replaces "last 3 dafim".)
+  The ideas come from David's Kutzer app (`~/VS Code/zichru_ai`, GitHub `DavidRaitan/Kutzer`).
+- **Zichru is Rabbi Avraham Goldhar's program (zichru.com).** David plans to email them and
+  maybe work with them. Use only what they make public (their podcast feed, one episode per
+  daf) and credit them. Never copy what the site hides behind its login. Their written
+  material waits for their permission.
+
+## Status (2026-12-15): design trial on a separate copy
+
+**Must know**
+- David asked for word lookup + an Apple-style redesign ("beautiful and simple") of **every screen**,
+  on a local copy, with before/after pictures. **He picks which one he likes; nothing goes live before his yes.**
+- The copy: `~/sss-design`, branch `claude/apple-design-lookup`, cut from 338e383. Don't push it or merge
+  it into `claude/cloudflare-experiment` (that push deploys) until he chooses.
+- Run: preview server `chavruta-design` in `~/VS Code/.claude/launch.json`, port 8771. `worker/.dev.vars`
+  there holds a dummy OpenAI key, so pages and lookup work but voice answers don't.
+- Pictures: `~/sss-design-shots/shoot.py before|after` (installed Chrome; phone + computer, light + dark)
+  writes to `~/sss-design-shots/{before,after}/`.
+- `~/sss-cloudflare` has uncommitted edits to CLAUDE.md and README.md from another session: leave them.
+
+**Order David agreed:** word lookup and design first, "then we see the rest": quiz and scores
+(3 + 12 questions), Zichru shiur audio, a memory story of our own per daf. Own questions are saved, to
+build a question bank; Zichru's questions only with their permission.
+**Not now:** sign-ins, his Rabbi Sacks books (scholar-rag), uni-books (Claude-only, mostly copyrighted).
+
+**Kutzer** (`~/VS Code/zichru_ai`) is being fixed and put online by its own session, separately.

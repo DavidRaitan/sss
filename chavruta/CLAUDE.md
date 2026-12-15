@@ -8,6 +8,8 @@ commands he does not need.
 **Starting a new session? Read `docs/handoff.md` first**: where things stand, what is
 waiting on the user, and the separate Zichru/Kutzer project.
 
+**What is being worked on now:** the end of `docs/plan.md` (status, next steps, what waits for David).
+
 Read `README.md` for what the app does, and `docs/decisions.md` for why it is the way it
 is (numbered entries, 1–80+). This file covers how to work on it.
 
