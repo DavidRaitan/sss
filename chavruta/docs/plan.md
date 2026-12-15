@@ -156,3 +156,16 @@ build a question bank; Zichru's questions only with their permission.
 **Not now:** sign-ins, his Rabbi Sacks books (scholar-rag), uni-books (Claude-only, mostly copyrighted).
 
 **Kutzer** (`~/VS Code/zichru_ai`) is being fixed and put online by its own session, separately.
+
+**Progress (2026-12-15, trial branch)**
+- Before pictures are done: `~/sss-design-shots/before/`. Don't retake them; the old code is on `claude/cloudflare-experiment`.
+- The new look is one layer, `web/apple.css`, after `app.css` in `index.html`. Remove its `<link>` to get the old look.
+  If David picks it, fold it into `app.css`.
+- Word lookup: `web/lib/words.js` (`/api/word?ref&n&w`), card and `askWord` in `web/app.js`, switch "פירוש מילים" in Settings
+  (`S.settings.words`, default on), tests in `tests/js/words.test.mjs`.
+  - **The dictionary alone is wrong often:** Sefaria's only entry for קורין ("recite") is Jastrow's "heron". So the cheap model
+    reads the line and its translation, gives the meaning there, and picks which entries really are the word. Kept in kv `words`.
+  - The scanned Vilna page is a picture, so no words to tap; every text view works.
+- **Left:** try real words (needs the real OpenAI key in `worker/.dev.vars`, from `~/sss/chavruta/.env`, as `run.sh` does),
+  look at every screen in both themes, run all tests, take the after pictures (add word-card shots to `shoot.py`),
+  side-by-side images for David, a decisions.md entry. Then he chooses.

@@ -42,7 +42,7 @@ function el(tag, cls, text) {
 /* ---------------------------------------------------------------- settings */
 
 const DEFAULTS = { view: "daf", depth: "daf", language: "en", voice: "natural",
-  hearing: "api", speak: true, pause: "normal", nudges: true, checks: true, translate: false, stops: false,
+  hearing: "api", speak: true, pause: "normal", nudges: true, checks: true, translate: false, stops: false, words: true,
   rate: 1.15, favor: {}, voices: 3, open: "last", mine: [], explain: "stz", script: "plain", voice_name: "mix", scale: 1,
   sites: ["halachayomit.co.il", "he.wikisource.org", "dafyomi.co.il"], sites_halacha: true };
 const PAUSES = { short: 1000, normal: 1500, long: 2400 };
@@ -555,6 +555,8 @@ function vilnaAct(target) {
   if (c) { selectLine(+c.dataset.n, { scroll: "side" }); openSources(+c.dataset.n, c.dataset.ref); return; }
   const g = target.closest && target.closest(".vseg");
   if (g) selectLine(+g.dataset.n, { scroll: "side" });
+  const w = target.closest && target.closest(".vseg .w");
+  if (w) askWord(w);
 }
 // Zooming, smoothly: while it moves, the page is only scaled as a picture
 // (by the graphics chip, with nothing laid out again); when it stops, it is
@@ -679,6 +681,86 @@ function words(text, n, vocalized) {
   }
   return frag;
 }
+
+// ---- a word, and what it means --------------------------------------------
+// Tap a word on the daf: its line is chosen as before, and a small card says
+// what the word means there, with the dictionaries under it. Off in settings,
+// a tap is only a tap. The scanned page is a picture: it has no words to tap.
+let wordAsked = 0, wordNode = null;
+function closeWord() {
+  wordAsked++;
+  if (wordNode) wordNode.classList.remove("asking");
+  wordNode = null;
+  $("word-card").classList.add("away");
+}
+function placeWord(node) {
+  if (PHONE.matches) return;                   // there it sits at the bottom, by the thumb (apple.css)
+  const card = $("word-card"), r = node.getBoundingClientRect(), gap = 10, edge = 12;
+  const w = card.offsetWidth, h = card.offsetHeight;
+  const left = Math.min(Math.max(edge, r.left + r.width / 2 - w / 2), innerWidth - w - edge);
+  const below = r.bottom + gap + h <= innerHeight - edge || r.top < innerHeight / 2;
+  card.style.left = left + "px";
+  card.style.top = below ? Math.min(r.bottom + gap, innerHeight - h - edge) + "px" : Math.max(edge, r.top - gap - h) + "px";
+  card.style.setProperty("--ox", r.left + r.width / 2 - left + "px");       // it opens out of the word
+  card.style.setProperty("--oy", below ? "0%" : "100%");
+}
+async function askWord(node) {
+  if (S.settings.words === false || !S.pack) return;
+  const holder = node.closest("[data-n]"), n = holder && +holder.dataset.n;
+  const text = node.textContent.trim();
+  if (!n || !/[א-ת]/.test(text)) return;
+  if (wordNode === node) return closeWord();   // the same word again: put it away
+  closeWord();
+  const mine = ++wordAsked, ref = S.pack.ref;
+  wordNode = node; node.classList.add("asking");
+  $("wc-word").textContent = text.replace(/[.,:;?!]+$/, "");
+  $("wc-mean").replaceChildren(el("div", "wc-wait"));
+  $("wc-dict").replaceChildren();
+  placeWord(node);
+  $("word-card").classList.remove("away");
+  let got = null;
+  try {
+    const r = await api("/api/word?" + new URLSearchParams({ ref, n, w: text }));
+    if (r.ok) got = await r.json();
+  } catch (e) { /* said below */ }
+  if (mine !== wordAsked) return;              // another word since, or closed
+  drawWord(got);
+  placeWord(node);
+}
+function drawWord(got) {
+  const mean = $("wc-mean"), dict = $("wc-dict"), m = got && got.meant;
+  mean.replaceChildren(); dict.replaceChildren();
+  if (m && m.full) $("wc-word").append(el("small", null, m.full));
+  if (m && (m.en || m.he)) {
+    const two = S.settings.language === "he" ? [m.he, m.en] : [m.en, m.he];
+    two.filter(Boolean).forEach((t, i) => mean.append(el("div", i ? "m2" : "m1", t)));
+    const LANG = { Aramaic: "ארמית", Hebrew: "עברית", Greek: "יוונית", Latin: "לטינית", Persian: "פרסית", name: "שם" };
+    const more = [LANG[m.lang], m.root && "שורש: " + m.root].filter(Boolean).join(" · ");
+    if (more) mean.append(el("div", "m3", more));
+  } else if (!got || !got.entries.length) mean.append(el("div", "m2", "לא מצאתי פירוש למילה הזאת."));
+  if (!got || !got.entries.length) return;
+  if (!m) dict.append(el("div", "wc-note", "מהמילון, לפי האיות בלבד. ייתכן שזו מילה אחרת."));
+  for (const e of got.entries) {
+    const box = el("div", "wc-e"), p = el("p", "short", e.text.join(" · "));
+    box.append(el("b", null, e.head), el("span", "bk", e.book), p);
+    p.onclick = () => p.classList.toggle("short");
+    dict.append(box);
+  }
+}
+const WORDS = ".seg .w, .linear .w, .stz .d";
+document.addEventListener("click", (e) => {
+  const w = e.target.closest && e.target.closest(WORDS);
+  if (w && String(getSelection()) === "") askWord(w);
+});
+// A press anywhere else puts it away; so does moving the page the word is on.
+document.addEventListener("pointerdown", (e) => {
+  if (wordNode && !e.target.closest("#word-card, " + WORDS + ", .vseg .w")) closeWord();
+});
+document.addEventListener("scroll", (e) => {
+  if (wordNode && !PHONE.matches && e.target.contains && e.target.contains(wordNode)) closeWord();
+}, true);
+$("wc-x").onclick = closeWord;
+const applyWords = () => { document.body.classList.toggle("words", S.settings.words !== false); closeWord(); };
 
 function sides() {
   const m = S.pack.masechta;
@@ -845,6 +927,7 @@ function applyScript() {
 }
 
 function applyToggles() {
+  applyWords();
   const lin = $("linear"), daf = $("page");
   lin.classList.toggle("showen", S.settings.translate);
   lin.dataset.explain = S.settings.explain || "stz";
@@ -3577,6 +3660,7 @@ function openSettings() {
         if (key === "view") render(), selectLine(S.line);
         if (["translate", "stops"].includes(key)) applyToggles();
         if (key === "script") applyScript();
+        if (key === "words") applyWords();
         if (key === "hearing" && S.listening) { muteMic(); startListening(); }
         if (key === "rate") pace(player);
         if (key === "voice_name") { stopSpeaking(); say(S.settings.language === "he" ? "שלום, בוא נלמד יחד." : "Hello — let's learn together."); }
@@ -3608,6 +3692,8 @@ function openSettings() {
       choice("script", "כתב רש״י", [["plain", "בלי — הכול באותיות רגילות"], ["page", "רש״י ותוספות שעל הדף"],
         ["all", "כל המפרשים"]], "האותיות שבהן נדפסו המפרשים. רגילות קלות יותר לקריאה."),
       choice("translate", "תרגום (בתצוגת שטיינזלץ)", [[false, "בלי"], [true, "עם תרגום"]]),
+      choice("words", "פירוש מילים", [[true, "פועל"], [false, "כבוי"]],
+        "נוגעים במילה בדף, ורואים מה היא אומרת בשורה הזאת ומה כתוב עליה במילון. לא בדף הסרוק."),
       choice("stops", "לסמן עצירות", [[false, "לא"], [true, "כן"]], "איפה המשפט נגמר. כבוי כברירת מחדל — זה חלק מהלימוד."),
       choice("pause", "כמה לחכות לפני שאני עונה", [["short", "קצר"], ["normal", "רגיל"], ["long", "ארוך"]],
         "אם הוא קוטע אותך באמצע מחשבה — בחר ארוך."),
@@ -3649,6 +3735,7 @@ document.addEventListener("keydown", (e) => {
   const tag = (document.activeElement || {}).tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
   if (e.key === "Escape" && document.body.classList.contains("picking")) return picking(false);
+  if (e.key === "Escape" && wordNode) return closeWord();
   if (e.key === "Escape") return speakingDone ? skipCurrent() : closePanel();   // the whole answer, not one sentence
   if (e.key === " ") { e.preventDefault(); return speakingDone ? pauseSpeaking() : $("mic").click(); }
   else if (e.key === "ArrowLeft") flip(1);             // right to left: left is forward

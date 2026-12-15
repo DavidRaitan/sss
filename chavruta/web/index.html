@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Noto+Rashi+Hebrew:wght@400;600&family=Assistant:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="apple.css">
 </head>
 <body>
 <!-- One set of line icons, drawn like the type around them. -->
@@ -184,6 +185,12 @@
 })();
 </script>
 <script type="module" src="boot.js"></script>
+<!-- A word, and what it means: tap one on the daf. -->
+<div id="word-card" class="word-card away" role="dialog" aria-label="פירוש המילה">
+  <div class="wc-top"><div class="wc-word" id="wc-word"></div><button class="wc-x" id="wc-x" aria-label="סגור"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="wc-mean" id="wc-mean" aria-live="polite"></div>
+  <div class="wc-dict" id="wc-dict"></div>
+</div>
 <div id="news" class="news" role="status" hidden><span id="news-text"></span><button id="news-act" class="news-act" hidden>לרענן</button><button id="news-x" class="news-x" aria-label="סגור">✕</button></div>
 </body>
 </html>

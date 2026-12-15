@@ -30,6 +30,7 @@ import * as retrieve from "./retrieve.js";
 import * as review from "./review.js";
 import * as sefaria from "./sefaria.js";
 import * as smalltalk from "./smalltalk.js";
+import * as wordbook from "./words.js";
 import { LLM, VOICE_DIRECTION, ModelError, speakable } from "./llm.js";
 import { Index, build_index as buildIndexOf } from "./masechta_index.js";
 import { Pack } from "./pack.js";
@@ -389,6 +390,14 @@ async function get(url, arg) {
     const entry = await library.text(ref);
     if (!entry) return fail(path, 404, "not_on_sefaria");
     return json(entry);
+  }
+  // A word of the daf, tapped: what it means in its line, and the dictionaries.
+  if (path === "/api/word") {
+    const ref = arg("ref"), w = arg("w");
+    if (!allowed(ref) || !wordbook.bare(w) || w.length > 60) return fail(path, 400, "need_ref_and_word");
+    const seg = (await load_pack(ref)).segments.find((s) => s.n === +arg("n"));
+    if (!seg) return fail(path, 404, "no_such_line");
+    return json(await wordbook.lookup(w, seg, ref));
   }
   if (path === "/api/masechtot") return json({ "masechtot": MASECHTOT });
   if (path === "/api/table") return json({ "table": commentators.table() });
