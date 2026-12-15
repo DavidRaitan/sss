@@ -474,24 +474,35 @@ function loadScan(pack, scan, shown) {
 }
 const hexRGB = (v) => { const h = v.trim().replace("#", ""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
 async function paintScan(img, canvas) {
-  const { cleanScan } = await import("./lib/clean_scan.js");
+  const { cleanScan, parted } = await import("./lib/clean_scan.js");
   const w = img.naturalWidth, h = img.naturalHeight, x = canvas.getContext("2d", { willReadFrequently: true });
   canvas.width = w; canvas.height = h;
   x.drawImage(img, 0, 0);
   const p = x.getImageData(0, 0, w, h).data;          // throws if the picture is not ours to read
   const grey = new Uint8Array(w * h);
   for (let i = 0; i < grey.length; i++) grey[i] = (p[i * 4] * 77 + p[i * 4 + 1] * 150 + p[i * 4 + 2] * 29) >> 8;
-  const { tone, box } = cleanScan(grey, w, h);
-  // Each grey to a colour between the app's ink and its paper.
-  const cs = getComputedStyle(document.documentElement), ink = hexRGB(cs.getPropertyValue("--ink")), paper = hexRGB(cs.getPropertyValue("--paper"));
-  canvas.width = box.w; canvas.height = box.h; canvas.style.aspectRatio = box.w + " / " + box.h;
-  const out = x.createImageData(box.w, box.h), q = out.data;
+  const { sharp, box } = cleanScan(grey, w, h);
+  // Drawn at twice its size (a canvas on an iPhone holds 16 million pixels), and
+  // only there parted into ink and paper: smooth letters, also when zoomed in.
+  const small = x.createImageData(box.w, box.h);
   for (let yy = 0, o = 0; yy < box.h; yy++) for (let xx = 0; xx < box.w; xx++, o += 4) {
-    const t = tone[(yy + box.y) * w + xx + box.x] / 255;
-    for (let c = 0; c < 3; c++) q[o + c] = ink[c] + (paper[c] - ink[c]) * t;
-    q[o + 3] = 255;
+    small.data[o] = small.data[o + 1] = small.data[o + 2] = sharp[(yy + box.y) * w + xx + box.x]; small.data[o + 3] = 255;
   }
-  x.putImageData(out, 0, 0);
+  const from = document.createElement("canvas");
+  from.width = box.w; from.height = box.h; from.getContext("2d").putImageData(small, 0, 0);
+  const k = Math.min(2, Math.sqrt(16e6 / (box.w * box.h))), W = Math.floor(box.w * k), H = Math.floor(box.h * k);
+  canvas.width = W; canvas.height = H; canvas.style.aspectRatio = W + " / " + H;
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  x.drawImage(from, 0, 0, W, H);
+  from.width = from.height = 0;
+  // Each grey to a colour between the app's ink and its paper, a band at a time.
+  const cs = getComputedStyle(document.documentElement), ink = hexRGB(cs.getPropertyValue("--ink")), paper = hexRGB(cs.getPropertyValue("--paper"));
+  const colour = [0, 1, 2].map((c) => Uint8ClampedArray.from(parted, (t) => ink[c] + (paper[c] - ink[c]) * t));
+  for (let top = 0; top < H; top += 512) {
+    const band = x.getImageData(0, top, W, Math.min(512, H - top)), q = band.data;
+    for (let o = 0; o < q.length; o += 4) { const v = q[o]; q[o] = colour[0][v]; q[o + 1] = colour[1][v]; q[o + 2] = colour[2][v]; }
+    x.putImageData(band, 0, top);
+  }
 }
 // Light to dark (or back): the same scan, repainted in the new ink and paper.
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
@@ -698,10 +709,12 @@ function placeWord(node) {
   const card = $("word-card"), r = node.getBoundingClientRect(), gap = 10, edge = 12;
   const w = card.offsetWidth, h = card.offsetHeight;
   const left = Math.min(Math.max(edge, r.left + r.width / 2 - w / 2), innerWidth - w - edge);
-  const below = r.bottom + gap + h <= innerHeight - edge || r.top < innerHeight / 2;
+  // Above the word, over what was already read; under it only where there is no room.
+  const below = r.top - gap - h < document.querySelector("main").getBoundingClientRect().top;
+  card.classList.toggle("below", below);
   card.style.left = left + "px";
   card.style.top = below ? Math.min(r.bottom + gap, innerHeight - h - edge) + "px" : Math.max(edge, r.top - gap - h) + "px";
-  card.style.setProperty("--ox", r.left + r.width / 2 - left + "px");       // it opens out of the word
+  card.style.setProperty("--ox", Math.max(18, Math.min(w - 18, r.left + r.width / 2 - left)) + "px");       // it opens out of the word
   card.style.setProperty("--oy", below ? "0%" : "100%");
 }
 async function askWord(node) {
@@ -752,12 +765,17 @@ const applyWords = () => { document.body.classList.toggle("words", S.settings.wo
 
 // ---- writing on the page: a pen writes, a finger scrolls (lib/ink.js)
 let INK = null;
+// Writing is for an iPad (or a tablet like it): a touch screen whose short side is
+// wider than a phone's. A browser cannot say "iPad", nor that a pen is near before
+// it touches; from the first touch it does say pen or finger.
+const onTablet = () => navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) >= 700;
 Promise.all([import("./lib/ink.js"), import("./lib/store.js")]).then(([m, store]) => {
   const daf = () => !$("page").hidden, hosts = { "col-inner": $("col-inner"), "col-gemara": $("col-gemara"),
     "col-outer": $("col-outer"), linear: $("linear"), vilna: $("vilna-page") };
   INK = m.inkOn({ main: document.querySelector("main"), hosts, kv: store.kv,
     showing: (n) => (n.startsWith("col-") ? daf() && hosts[n].offsetParent !== null : n === "vilna" ? !$("vilna").hidden : !$(n).hidden),
-    ref: () => S.pack && S.pack.ref, on: () => S.settings.pen !== false });
+    tools: document.querySelector(".talk-top"),
+    ref: () => S.pack && S.pack.ref, on: () => onTablet() && S.settings.pen !== false });
 });
 
 function sides() {
@@ -3661,7 +3679,7 @@ function applyScale() {
 }
 
 function penBox(box) {
-  const b = el("button", "btn", "לכתוב עכשיו באצבע או בעכבר");
+  const b = el("button", "btn", "לכתוב עכשיו באצבע");
   b.onclick = () => { closePanel(); if (INK) INK.byHand(); };
   box.querySelector(".opts").append(b);
   return box;
@@ -3673,7 +3691,7 @@ function keyBox() {
   import("./lib/own_key.js").then((K) => {
     const now = K.own();
     let company = now ? now.company : "openai";
-    const row = el("div", "opts");
+    const row = el("div", "opts key-who");
     const key = el("input"), model = el("input"), say = el("div", "key-say"), about = el("div", "help");
     key.type = "password"; key.autocomplete = "off"; key.spellcheck = false; key.dir = "ltr"; key.setAttribute("aria-label", "מפתח API");
     model.type = "text"; model.autocomplete = "off"; model.spellcheck = false; model.dir = "ltr"; model.setAttribute("aria-label", "מודל");
@@ -3682,7 +3700,7 @@ function keyBox() {
     const show = () => {
       const c = K.COMPANIES[company], cur = K.own();
       for (const b of row.children) b.setAttribute("aria-pressed", String(b.dataset.c === company));
-      key.placeholder = cur && cur.company === company ? "שמור · …" + cur.key.slice(-4) : (c.starts || "") + "…";
+      key.placeholder = cur && cur.company === company ? "•••• " + cur.key.slice(-4) : (c.starts || c.looks || "") + "…";
       model.hidden = !!c.all; model.placeholder = c.heavy || "";
       link.href = c.page; link.textContent = "איפה משיגים מפתח של " + c.name + " ↗";
       about.textContent = (c.all ? "המפתח הזה מפעיל הכול: תשובות, שמיעה וקול."
@@ -3769,8 +3787,8 @@ function openSettings() {
       choice("translate", "תרגום (בתצוגת שטיינזלץ)", [[false, "בלי"], [true, "עם תרגום"]]),
       choice("words", "פירוש מילים", [[true, "פועל"], [false, "כבוי"]],
         "נוגעים במילה בדף, ורואים מה היא אומרת בשורה הזאת, באיזו שפה היא ומה השורש. לא בדף הסרוק."),
-      penBox(choice("pen", "עט על הדף", [[true, "כותב"], [false, "כבוי"]],
-        "Apple Pencil או כל עט: נוגעים בדף וכותבים, והאצבע ממשיכה לגלול. מה שכתבת נשמר במכשיר הזה.")),
+      ...(onTablet() ? [penBox(choice("pen", "עט על הדף", [[true, "כותב"], [false, "כבוי"]],
+        "Apple Pencil או כל עט: נוגעים בדף וכותבים, והאצבע ממשיכה לגלול. הצבעים מופיעים בשורה למטה. מה שכתבת נשמר במכשיר הזה."))] : []),
       choice("stops", "לסמן עצירות", [[false, "לא"], [true, "כן"]], "איפה המשפט נגמר. כבוי כברירת מחדל — זה חלק מהלימוד."),
       choice("pause", "כמה לחכות לפני שאני עונה", [["short", "קצר"], ["normal", "רגיל"], ["long", "ארוך"]],
         "אם הוא קוטע אותך באמצע מחשבה — בחר ארוך."),

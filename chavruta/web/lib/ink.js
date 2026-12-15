@@ -1,8 +1,8 @@
 // Writing on the daf.
 //
 // An Apple Pencil (or any pen) writes the moment it touches the page: there is
-// nothing to turn on. Fingers go on scrolling. While it writes, a narrow strip
-// of tools stands at the side. A pen that only taps is a finger: it chooses the
+// nothing to turn on. Fingers go on scrolling. While it writes, a row of
+// tools stands in the bottom bar. A pen that only taps is a finger: it chooses the
 // word it touched -- unless the strip is open, and then a tap is a dot.
 //
 // Where a stroke lives: on the text, it hangs from the letter it began at and
@@ -112,8 +112,8 @@ const ICONS = {
 };
 const icon = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
-/** hosts: {name: element}; which(name) is whether that one is showing; ref() the amud; on() whether pens write. */
-export function inkOn({ main, hosts, showing, ref, on, kv }) {
+/** tools: the bar its buttons go in; hosts: {name: element}; which(name) is whether that one is showing; ref() the amud; on() whether pens write. */
+export function inkOn({ main, tools, hosts, showing, ref, on, kv }) {
   let page = null, kept = {}, ready = false, tool = "ink", hands = false;
   let stroke = null, penAt = 0, quiet = 0, undo = [], due = 0;
   const layers = new Map();
@@ -210,34 +210,10 @@ export function inkOn({ main, hosts, showing, ref, on, kv }) {
   const mark = () => { for (const b of picks) b.setAttribute("aria-pressed", String(b.dataset.tool === tool)); };
   const back = button("undo", "לבטל את האחרון", icon("undo"), () => { const u = undo.pop(); if (u) { u(); save(); soon(); } stay(); });
   button("done", "סיום", icon("done"), () => show(false));
-  main.append(bar); mark();
-  // Dragged, the strip goes along, and settles at the side it was left nearer to.
-  const where = () => { try { return JSON.parse(localStorage.getItem("ink.bar")) || {}; } catch (e) { return {}; } };
-  const settle = ({ right = false, y = .46 } = {}) => { bar.classList.toggle("right", right); bar.style.top = Math.round(y * 100) + "%"; };
-  settle(where());
-  let drag = null;
-  bar.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId, far: false }; });
-  addEventListener("pointermove", (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.far && Math.hypot(dx, dy) < 10) return;
-    if (!drag.far) { drag.far = true; bar.classList.add("held"); try { bar.setPointerCapture(e.pointerId); } catch (err) { /* lifted */ } }
-    bar.style.translate = dx + "px " + dy + "px";
-  });
-  const drop = () => {
-    const d = drag; drag = null;
-    if (!d || !d.far) return;
-    const r = bar.getBoundingClientRect(), half = r.height / 2, y = Math.max(half + 8, Math.min(innerHeight - half - 8, r.top + half));
-    const at = { right: r.left + r.width / 2 > innerWidth / 2, y: y / innerHeight };
-    bar.classList.remove("held"); bar.style.translate = ""; settle(at); stay();
-    try { localStorage.setItem("ink.bar", JSON.stringify(at)); } catch (e) { /* not kept */ }
-    bar.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true });
-    setTimeout(() => bar.dispatchEvent(new MouseEvent("click")), 60);      // a drag that ended with no click: spend the guard
-  };
-  addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+  tools.insertBefore(bar, tools.querySelector(".tabs")); mark();       // in the bottom bar: never over the text
   const isOpen = () => !bar.classList.contains("away");
   function show(yes) {
-    bar.classList.toggle("away", !yes);
+    bar.classList.toggle("away", !yes); document.body.classList.toggle("pen-out", yes);
     if (!yes) hands = false;
     document.body.classList.toggle("writing", yes && hands);
     clearTimeout(quiet);
@@ -282,7 +258,6 @@ export function inkOn({ main, hosts, showing, ref, on, kv }) {
     }
     if (s.rub || (s.far < TAP && !isOpen())) return;
     if (!isOpen()) show(true);
-    bar.classList.add("aside");
     if (!s.node) { s.node = shape(s.pts, s.t); s.l.append(s.node); } else trace(s.node, s.pts, s.t);
   }
   function erase(a, b) {
@@ -296,7 +271,7 @@ export function inkOn({ main, hosts, showing, ref, on, kv }) {
   function end(e, cancelled) {
     const s = stroke;
     if (!s || e.pointerId !== s.id) return;
-    stroke = null; penAt = performance.now(); bar.classList.remove("aside");
+    stroke = null; penAt = performance.now();
     const list = listOf(s.name);
     if (s.rub) {
       if (s.far < TAP) { stroke = s; erase(s.pts[0], s.pts[0]); stroke = null; }
@@ -340,7 +315,7 @@ export function inkOn({ main, hosts, showing, ref, on, kv }) {
   main.addEventListener("touchstart", still, { capture: true, passive: false });
   main.addEventListener("touchmove", (e) => { if (stroke) still(e); }, { capture: true, passive: false });
   main.addEventListener("click", (e) => {         // a stroke's end is not a click on the word under it
-    if (!passing && !bar.contains(e.target) && hostAt(e.target) && (performance.now() - penAt < 400 || hands)) { e.stopPropagation(); e.preventDefault(); }
+    if (!passing && hostAt(e.target) && (performance.now() - penAt < 400 || hands)) { e.stopPropagation(); e.preventDefault(); }
   }, true);
 
   open();

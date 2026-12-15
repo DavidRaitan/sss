@@ -3,7 +3,14 @@
 // stays where the printer put it; nothing is redrawn.
 //
 // grey: one byte a pixel. Back: `tone`, 0 for ink to 255 for paper, and `box`,
-// the part of the page that has print on it.
+// the part of the page that has print on it. `sharp` is the same before ink was
+// parted from paper (v * 200): drawn larger and only then parted, by `parted`,
+// the letters get smooth edges at twice the scan's size instead of steps.
+export const parted = (() => {
+  const out = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const t = Math.max(0, Math.min(1, (i / 200 - .47) / .29)); out[i] = t * t * (3 - 2 * t); }
+  return out;
+})();
 export function cleanScan(grey, w, h) {
   const B = 16, bw = Math.ceil(w / B), bh = Math.ceil(h / B);
   // The paper near each place: the lightest of the blocks around it, smoothed.
@@ -34,7 +41,7 @@ export function cleanScan(grey, w, h) {
     }
   }
   // Sharpened against a small blur, then ink to ink and paper to paper, softly.
-  const K = [.06, .24, .4, .24, .06], half = new Float32Array(w * h), tone = new Uint8ClampedArray(w * h);
+  const K = [.06, .24, .4, .24, .06], half = new Float32Array(w * h), tone = new Uint8ClampedArray(w * h), sharp = new Uint8ClampedArray(w * h);
   const cl = (v, m) => (v < 0 ? 0 : v > m ? m : v);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let k = -2; k <= 2; k++) s += K[k + 2] * flat[y * w + cl(x + k, w - 1)]; half[y * w + x] = s; }
   const rows = new Uint32Array(h), cols = new Uint32Array(w);
@@ -42,7 +49,7 @@ export function cleanScan(grey, w, h) {
     let s = 0; for (let k = -2; k <= 2; k++) s += K[k + 2] * half[cl(y + k, h - 1) * w + x];
     const i = y * w + x, v = flat[i] + 1.1 * (flat[i] - s);
     let t = cl((v - .42) / .38, 1); t = t * t * (3 - 2 * t);
-    tone[i] = t * 255;
+    tone[i] = t * 255; sharp[i] = v * 200;
     if (t < .4) { rows[y]++; cols[x]++; }
   }
   const edge = (a, need) => { let i = 0, j = a.length - 1; while (i < j && a[i] <= need) i++; while (j > i && a[j] <= need) j--; return [i, j]; };
@@ -50,5 +57,5 @@ export function cleanScan(grey, w, h) {
   let box = { x: Math.max(0, x0 - m), y: Math.max(0, y0 - m) };
   box.w = Math.min(w, x1 + m) - box.x; box.h = Math.min(h, y1 + m) - box.y;
   if (box.w < w * .4 || box.h < h * .3) box = { x: 0, y: 0, w, h };      // not a page as expected: all of it
-  return { tone, box };
+  return { tone, sharp, box };
 }

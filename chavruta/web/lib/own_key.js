@@ -16,7 +16,7 @@ export const COMPANIES = {
   anthropic: { name: "Claude", root: "https://api.anthropic.com/v1", page: "https://platform.claude.com/settings/keys", starts: "sk-ant-",
     heavy: "claude-opus-5-5", cheap: "claude-haiku-5-5", headers: { "anthropic-dangerous-direct-browser-access": "true" },
     plain: true, drops: ["prompt_cache_key", "reasoning_effort"] },
-  google: { name: "Gemini", root: "https://generativelanguage.googleapis.com/v1beta/openai", page: "https://aistudio.google.com/apikey", starts: "",
+  google: { name: "Gemini", root: "https://generativelanguage.googleapis.com/v1beta/openai", page: "https://aistudio.google.com/apikey", starts: "", looks: "AIza",
     heavy: "gemini-3.8-flash", cheap: "gemini-3.5-flash-lite", drops: ["prompt_cache_key"], least: "low" },
 };
 const KEPT = "chavruta.own_key";

@@ -940,13 +940,22 @@ David on the 22 before/after pictures: yes to the design, no to the whiter colou
 - **A word's meaning is a two-line note by the word**: `recite – קוראים`, then `עברית · שורש קרא`. No dictionary text.
 - **Nothing is yellow until touched.** A thin line marks where a comment begins; the touched one turns gold and fades
   when you leave; a long one lights only its first two lines. The same in every view.
-- **The Vilna page is the same scan, cleaned** (`lib/clean_scan.js`), not another edition: no free modern typesetting
-  was found (2026-12-15). Paper evened out, letters sharpened, margins cropped, painted in ink on paper; 0.2-0.4 s a page
-  on the Mac. Sefaria has no Vilna scan of Niddah: there the page is built from the text, as before.
-- **A pen writes, a finger scrolls** (`lib/ink.js`). No mode to turn on; the strip of tools comes by itself, drags to
-  either side, fades while the pen writes and leaves after 25 s. A pen's tap is a finger's tap (word meaning) unless the
-  strip is open, then it is a dot. On text a stroke hangs from the letter it began at, in that text's size; on the scan,
+- **The Vilna page is the same scan, cleaned and drawn at twice its size** (`lib/clean_scan.js`, `paintScan`). David asked twice
+  for a better free edition; searched 2026-12-15: Internet Archive's Romm Shas (public domain) is browner, tight in the binding
+  and no sharper; Moznaim's re-typeset page (HebrewBooks, Daf-Yomi) is the best-looking but states no licence, and both
+  sites refuse automated fetches; shas.org is all rights reserved. So: Sefaria's scan, paper evened out, sharpened,
+  enlarged x2 and only then parted into ink and paper (smooth letters when zoomed). Canvas capped at 16M pixels (iPhone limit).
+  The whole page on a phone looks the same as before; the gain shows when zoomed or on a big screen. To do better: ask
+  Moznaim for permission. Sefaria has no Vilna scan of Niddah: there the page is built from the text, as before.
+- **A pen writes, a finger scrolls** (`lib/ink.js`), **on an iPad only** (David, 2026-12-15): `onTablet()` = touch screen whose short
+  side is 700px or more; on phones and computers there is no pen and no setting. No mode to turn on: the browser says
+  "pen" from the first touch, never before it. The tools stand in the bottom bar (never over the text; no dragging any
+  more) and leave after 25 s. A pen's tap is a finger's tap (word meaning) unless the tools are out, then it is a dot.
+  On text a stroke hangs from the letter it began at, in that text's size; on the scan,
   in widths of the page. Each view keeps its own writing.
+- **The word note** is a small slip with a pointer, above the word (over what was already read), below only when there is no
+  room; touches go through it.
+- **The four key companies stay on one line**, and the example key follows the company.
 - **Handwriting stays on the device** (IndexedDB `ink/<amud>`), not in D1: the record there is shared by everyone who
   has the link. Moving it between iPad and Mac would need accounts first.
 - **A learner's own API key** stays in their browser and goes straight to the company it belongs to, never through our

@@ -216,6 +216,9 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 - Done: 11, own API keys: `web/lib/own_key.js`, `web/lib/llm.js`, the box `keyBox()` in Settings, `tests/js/own_key.test.mjs`.
   OpenAI's key does everything; OpenRouter, Claude and Gemini only think, hearing, voice and site search stay on the app's key.
   Tried with stand-in answers only: no real key from any of the companies yet.
+- **All five changes below are built (2026-12-15)** on the trial branch; the changed pages were sent to David as pictures.
+  Left: his yes to go live; a try on a real iPad with a real Apple Pencil. Then "the rest": 3+12 review questions and
+  scores, Zichru public audio, memory stories.
 - David saw the 26 marked pages (2026-12-15): yes to all except the list below. **Not yet a yes to go live**: send the changed pages, then ask.
   1. Word note (page 2): good, but make it look nicer and clearly floating, not disturbing the text.
   2. Pen: **iPad only, never on a phone**. The tools must not cover text: find them a better place.

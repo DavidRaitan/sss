@@ -141,20 +141,27 @@ main.with-desk { gap: 14px; }
 /* ---- a word, and what it means --------------------------------------------------- */
 .w.asking { background: color-mix(in srgb, var(--mark) 20%, transparent); border-radius: 5px; }
 body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz .d { cursor: help; }
-.word-card { position: fixed; z-index: 80; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 9px 14px; text-align: center;
-  border-radius: 14px; color: var(--ink);
-  background: var(--glass); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: var(--float); transform-origin: var(--ox, 50%) var(--oy, 0%);
-  transition: opacity 240ms ease, transform 340ms var(--spring), visibility 0s; }
-.word-card.away { opacity: 0; transform: scale(.94); visibility: hidden; pointer-events: none;
+/* A slip of the page's own paper, lifted off it and pointing at its word. Touches go through it to the text. */
+.word-card { position: fixed; z-index: 80; width: max-content; max-width: min(280px, calc(100vw - 24px)); padding: 7px 13px 8px; text-align: center;
+  border-radius: 12px; color: var(--ink); background: var(--slip); pointer-events: none;
+  filter: drop-shadow(0 0 .6px rgba(50, 32, 8, .45)) drop-shadow(0 2px 3px rgba(50, 32, 8, .12)) drop-shadow(0 14px 18px rgba(50, 32, 8, .22));
+  transform-origin: var(--ox, 50%) calc(100% + 7px);
+  transition: opacity 200ms ease, transform 340ms var(--spring), visibility 0s; }
+.word-card::after { content: ""; position: absolute; left: var(--ox, 50%); bottom: -5px; width: 12px; height: 12px; margin-left: -6px;
+  border-radius: 0 0 3px 0; background: inherit; transform: rotate(45deg); }
+.word-card.below { transform-origin: var(--ox, 50%) -7px; }
+.word-card.below::after { bottom: auto; top: -5px; border-radius: 3px 0 0 0; }
+.word-card.away { opacity: 0; transform: translateY(5px) scale(.94); visibility: hidden;
   transition: opacity 140ms ease, transform 160ms ease, visibility 0s linear 160ms; }
-.word-card .m1 { font-size: 16px; font-weight: 600; line-height: 1.35; }
-.word-card .m2 { font-size: 13px; line-height: 1.4; color: var(--dim); }
+.word-card.below.away { transform: translateY(-5px) scale(.94); }
+.word-card .m1 { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.word-card .m2 { font-size: 12px; line-height: 1.4; color: var(--dim); }
+:root { --slip: color-mix(in srgb, var(--paper) 70%, #fffdf6); }
+@media (prefers-color-scheme: dark) { :root { --slip: color-mix(in srgb, var(--paper) 86%, #fff3dc); } }
 .wc-wait { height: 16px; width: 92px; border-radius: 6px; background: var(--fill-2); animation: wc-wait 1.3s ease-in-out infinite alternate; }
 @keyframes wc-wait { to { opacity: .4; } }
-@media (prefers-reduced-transparency: reduce) { .word-card { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-@media (prefers-contrast: more) { .word-card { background: var(--card); box-shadow: 0 0 0 1.5px var(--ink); } }
-@media (prefers-reduced-motion: reduce) { .word-card, .word-card.away { transform: none; transition: opacity 140ms linear, visibility 0s; } .wc-wait { animation: none; } }
+@media (prefers-contrast: more) { .word-card { outline: 1.5px solid var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .word-card, .word-card.away, .word-card.below.away { transform: none; transition: opacity 140ms linear, visibility 0s; } .wc-wait { animation: none; } }
 
 /* ==== the phone =============================================================== */
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
@@ -217,26 +224,20 @@ body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz 
 @media (prefers-color-scheme: dark) { :root { --pen-red: #e58a7a; --pen-blue: #8fb8e0; --pen-mark: #b98a24; } }
 .ink .k-ink { fill: var(--ink); } .ink .k-red { fill: var(--pen-red); } .ink .k-blue { fill: var(--pen-blue); }
 .ink .k-mark { fill: none; stroke: var(--pen-mark); stroke-linecap: round; stroke-linejoin: round; opacity: .38; }
-.ink-bar { position: fixed; left: max(10px, env(safe-area-inset-left)); top: 46%; transform: translateY(-50%); z-index: 30;
-  display: flex; flex-direction: column; gap: 2px; padding: 5px; border-radius: 22px;
-  background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
-  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), 0 10px 30px rgba(40, 28, 10, .18);
-  transition: opacity 200ms ease, transform 260ms cubic-bezier(.2, .8, .2, 1), visibility 0s; }
-.ink-bar.away { opacity: 0; visibility: hidden; transform: translate(-24px, -50%); transition-delay: 0s, 0s, 260ms; }
-.ink-bar.right { left: auto; right: max(10px, env(safe-area-inset-right)); }
-.ink-bar.right.away { transform: translate(24px, -50%); }
-.ink-bar.aside { opacity: .18; pointer-events: none; }      /* the pen is writing: out of its way */
-.ink-bar.held { transition: none; touch-action: none; }
-.ink-bar { touch-action: none; }
-.ink-b { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 17px;
+/* Its tools stand in the bottom bar, where there is no text to cover; the hint there gives them its place. */
+.ink-bar { display: flex; flex: none; gap: 2px; padding: 3px; margin-block: -6px; border-radius: 14px; background: var(--fill);
+  touch-action: none; animation: ink-in 260ms var(--spring); }
+.ink-bar.away { display: none; }
+@keyframes ink-in { from { opacity: 0; transform: translateY(8px); } }
+.ink-b { display: grid; place-items: center; width: 42px; height: 38px; padding: 0; border: 0; border-radius: 11px;
   background: none; color: var(--ink); cursor: pointer; touch-action: none; transition: background-color 140ms, transform 100ms; }
 .ink-b .ic { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .ink-b:active { transform: scale(.94); }
-.ink-b[aria-pressed="true"] { background: var(--fill-2, var(--fill)); }
+.ink-b[aria-pressed="true"] { background: var(--thumb); box-shadow: 0 1px 3px rgba(50, 32, 8, .16); }
 .ink-b.k-red { color: var(--pen-red); } .ink-b.k-blue { color: var(--pen-blue); } .ink-b.k-mark { color: var(--pen-mark); }
-.ink-b.undo { margin-top: 5px; } .ink-b:disabled { opacity: .3; }
+.ink-b.undo { margin-inline-start: 8px; } .ink-b:disabled { opacity: .3; }
 body.writing main { cursor: crosshair; user-select: none; -webkit-user-select: none; }
-@media (prefers-reduced-motion: reduce) { .ink-bar, .ink-bar.away { transition: opacity 160ms; transform: translateY(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ink-bar { animation: none; } }
 
 /* ---- the learner's own key, in settings */
 .keybox input { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border: 0; border-radius: 11px; font: 15px/1.4 ui-monospace, Menlo, monospace;
@@ -249,3 +250,7 @@ body.writing main { cursor: crosshair; user-select: none; -webkit-user-select: n
 .key-say { font-size: 13.5px; color: var(--ink); margin-top: 10px; min-height: 1.4em; }
 .key-say.bad { color: var(--pen-red); }
 .say-form input:placeholder-shown { direction: rtl; }
+.key-who { flex-wrap: nowrap; gap: 5px; }                      /* the four companies, always on one line */
+.key-who .btn { flex: 1 1 auto; min-width: 0; padding: 7px 4px; font-size: 13px; white-space: nowrap; text-align: center; justify-content: center; }
+/* An iPad mini held upright has the phone's bar: the pen's tools take the hint's row. */
+@media (max-width: 760px) { .ink-bar { grid-area: state; justify-self: center; margin-block: 6px; } body.pen-out .state { display: none; } }
