@@ -170,7 +170,7 @@ body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz 
 
 /* ==== the phone =============================================================== */
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
-  header { border-bottom: 0; min-height: 56px; background: var(--paper); padding-inline: 10px; }
+  header { border-bottom: 0; min-height: 52px; background: var(--paper); padding: 4px 10px; }
   button.m-title { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
   .m-amud, .pick .seg2 { background: var(--fill); border-radius: 11px; }
   .m-amud .btn[aria-pressed="true"], .pick .seg2 .btn[aria-pressed="true"] { background: var(--thumb); }
