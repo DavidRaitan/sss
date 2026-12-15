@@ -694,7 +694,6 @@ function closeWord() {
   $("word-card").classList.add("away");
 }
 function placeWord(node) {
-  if (PHONE.matches) return;                   // there it sits at the bottom, by the thumb (apple.css)
   const card = $("word-card"), r = node.getBoundingClientRect(), gap = 10, edge = 12;
   const w = card.offsetWidth, h = card.offsetHeight;
   const left = Math.min(Math.max(edge, r.left + r.width / 2 - w / 2), innerWidth - w - edge);
@@ -713,9 +712,7 @@ async function askWord(node) {
   closeWord();
   const mine = ++wordAsked, ref = S.pack.ref;
   wordNode = node; node.classList.add("asking");
-  $("wc-word").textContent = text.replace(/[.,:;?!]+$/, "");
-  $("wc-mean").replaceChildren(el("div", "wc-wait"));
-  $("wc-dict").replaceChildren();
+  $("word-card").replaceChildren(el("div", "wc-wait"));
   placeWord(node);
   $("word-card").classList.remove("away");
   let got = null;
@@ -726,36 +723,17 @@ async function askWord(node) {
   if (mine !== wordAsked) return;              // another word since, or closed
   drawWord(got);
   placeWord(node);
-  if (!got || !got.meant || got.entries.length) return;
-  try {                                        // the dictionaries, under its base form: they come after
-    const r = await api("/api/word?" + new URLSearchParams({ ref, n, w: text, more: 1 }));
-    const { entries } = r.ok ? await r.json() : { entries: [] };
-    if (mine === wordAsked && entries.length) { drawEntries(entries); placeWord(node); }
-  } catch (e) { /* the meaning stands without them */ }
 }
+// A note, not a page: what it means here, and under it where the word comes from.
 function drawWord(got) {
-  const mean = $("wc-mean"), dict = $("wc-dict"), m = got && got.meant;
-  mean.replaceChildren(); dict.replaceChildren();
-  if (m && m.full) $("wc-word").append(el("small", null, m.full));
-  if (m && (m.en || m.he)) {
-    const two = S.settings.language === "he" ? [m.he, m.en] : [m.en, m.he];
-    two.filter(Boolean).forEach((t, i) => mean.append(el("div", i ? "m2" : "m1", t)));
-    const LANG = { Aramaic: "ארמית", Hebrew: "עברית", Greek: "יוונית", Latin: "לטינית", Persian: "פרסית", name: "שם" };
-    const more = [LANG[m.lang], m.root && "שורש: " + m.root].filter(Boolean).join(" · ");
-    if (more) mean.append(el("div", "m3", more));
-  } else if (!got || !got.entries.length) mean.append(el("div", "m2", "לא מצאתי פירוש למילה הזאת."));
-  if (!got || !got.entries.length) return;
-  if (!m) dict.append(el("div", "wc-note", "מהמילון, לפי האיות בלבד. ייתכן שזו מילה אחרת."));
-  drawEntries(got.entries);
-}
-function drawEntries(entries) {
-  const dict = $("wc-dict");
-  for (const e of entries) {
-    const box = el("div", "wc-e"), p = el("p", "short", e.text.join(" · "));
-    box.append(el("b", null, e.head), el("span", "bk", e.book), p);
-    p.onclick = () => p.classList.toggle("short");
-    dict.append(box);
-  }
+  const card = $("word-card"), m = got && got.meant;
+  if (!m) return card.replaceChildren(el("div", "m2", "לא מצאתי פירוש למילה הזאת"));
+  const LANG = { Aramaic: "ארמית", Hebrew: "עברית", Greek: "יוונית", Latin: "לטינית", Persian: "פרסית", name: "שם" };
+  const two = el("div", "m1"), sides = [m.en, m.he].filter(Boolean);
+  sides.forEach((t, i) => { if (i) two.append(" – "); two.append(el("bdi", null, t)); });
+  const more = [m.full, LANG[m.lang], m.root && "שורש " + m.root].filter(Boolean).join(" · ");
+  card.replaceChildren(two);
+  if (more) card.append(el("div", "m2", more));
 }
 const WORDS = ".seg .w, .linear .w, .stz .d";
 document.addEventListener("click", (e) => {
@@ -767,9 +745,8 @@ document.addEventListener("pointerdown", (e) => {
   if (wordNode && !e.target.closest("#word-card, " + WORDS + ", .vseg .w")) closeWord();
 });
 document.addEventListener("scroll", (e) => {
-  if (wordNode && !PHONE.matches && e.target.contains && e.target.contains(wordNode)) closeWord();
+  if (wordNode && e.target.contains && e.target.contains(wordNode)) closeWord();
 }, true);
-$("wc-x").onclick = closeWord;
 const applyWords = () => { document.body.classList.toggle("words", S.settings.words !== false); closeWord(); };
 
 function sides() {
@@ -2826,7 +2803,7 @@ function openSources(n, focus) {
   if (!S.pack) return;
   const seg = S.pack.segments.find((s) => s.n === n) || S.pack.segments[0];
   openPanel((panel) => {
-    panel.append(el("h2", null, "מפרשים · שורה " + seg.n), el("div", "sub", seg.he.split(/\s+/).slice(0, 8).join(" ") + "…"));
+    panel.append(el("h2", "unseen", "מפרשים"));
     const groups = {};
     for (const [name, list] of Object.entries(seg.commentaries))
       for (const e of list) (groups[tier(name)] = groups[tier(name)] || []).push([name, e]);
@@ -2839,7 +2816,6 @@ function openSources(n, focus) {
       for (const [name, e] of rows) {
         const box = el("div", "src");
         const who = el("div", "who", heName(name));
-        if (e.dibur) who.append(el("span", "dib", e.dibur));
         box.append(who, el("div", "body", e.he));
         const moves = (e.structure && e.structure.moves) || [];
         if (ARGUED.has(name) && moves.length >= 2) box.append(drawShape(moves));
@@ -3336,7 +3312,7 @@ $("desk-bigger").onclick = () => { DESK.size = Math.min(26, DESK.size + 1); desk
 function openLog() {
   openPanel((panel) => {
     panel.append(el("h2", null, "תמליל"), el("div", "sub", "מה שנאמר בשיחה הזאת"));
-    const turns = el("div"); turns.id = "turns";
+    const turns = el("div", "log-turns"); turns.id = "turns";
     panel.append(turns);
     const copy = ibtn("btn", "copy", "העתק את כל השיחה");
     copy.onclick = async () => {
@@ -3359,7 +3335,8 @@ function openLog() {
       input.value = "";
       onUtterance({ text: t });
     };
-    panel.append(form, el("div", "grp", "לשתף"), copy);
+    const foot = el("div", "log-foot"); foot.append(form, copy);
+    panel.append(foot);
     renderTurns();
     // With a keyboard, ready to type; on a phone, not -- its keyboard would cover the conversation.
     if (KEYS.matches) setTimeout(() => input.focus(), 30);

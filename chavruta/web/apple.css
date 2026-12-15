@@ -132,35 +132,17 @@ main.with-desk { gap: 14px; }
 /* ---- a word, and what it means --------------------------------------------------- */
 .w.asking { background: color-mix(in srgb, var(--mark) 20%, transparent); border-radius: 5px; }
 body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz .d { cursor: help; }
-.word-card { position: fixed; z-index: 80; width: min(340px, calc(100vw - 24px)); max-height: min(420px, 60vh);
-  display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; color: var(--ink);
+.word-card { position: fixed; z-index: 80; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 9px 14px; text-align: center;
+  border-radius: 14px; color: var(--ink);
   background: var(--glass); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
   box-shadow: var(--float); transform-origin: var(--ox, 50%) var(--oy, 0%);
   transition: opacity 240ms ease, transform 340ms var(--spring), visibility 0s; }
 .word-card.away { opacity: 0; transform: scale(.94); visibility: hidden; pointer-events: none;
   transition: opacity 140ms ease, transform 160ms ease, visibility 0s linear 160ms; }
-.wc-top { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px 0; }
-.wc-word { flex: 1; min-width: 0; font-family: var(--square); font-size: 30px; font-weight: 700; line-height: 1.15; }
-.wc-word small { display: block; font-size: 16px; font-weight: 400; color: var(--dim); margin-top: 2px; }
-.wc-x { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--fill-2); color: var(--dim);
-  display: grid; place-items: center; padding: 0; cursor: pointer; position: relative; transition: transform 110ms ease-out; }
-.wc-x::after { content: ""; position: absolute; inset: -7px; }
-.wc-x:active { transform: scale(.9); }
-.wc-x .ic { width: 15px; height: 15px; stroke-width: 2.3; }
-.wc-mean { padding: 8px 18px 14px; }
-.wc-mean .m1 { font-size: 19px; font-weight: 600; line-height: 1.3; unicode-bidi: plaintext; text-align: right; }
-.wc-mean .m2 { font-size: 15px; color: var(--dim); margin-top: 3px; unicode-bidi: plaintext; text-align: right; }
-.wc-mean .m3 { font-size: 12.5px; color: var(--faint); margin-top: 7px; }
-.wc-wait { height: 19px; width: 55%; border-radius: 7px; background: var(--fill-2); animation: wc-wait 1.3s ease-in-out infinite alternate; }
+.word-card .m1 { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.word-card .m2 { font-size: 13px; line-height: 1.4; color: var(--dim); }
+.wc-wait { height: 16px; width: 92px; border-radius: 6px; background: var(--fill-2); animation: wc-wait 1.3s ease-in-out infinite alternate; }
 @keyframes wc-wait { to { opacity: .4; } }
-.wc-dict { overflow-y: auto; overscroll-behavior: contain; padding: 12px 18px 16px; box-shadow: inset 0 .5px 0 var(--edge); }
-.wc-dict:empty { display: none; }
-.wc-e + .wc-e { margin-top: 12px; }
-.wc-e b { font-family: var(--square); font-size: 17px; display: inline-block; unicode-bidi: isolate; }
-.wc-e .bk { font-size: 11.5px; color: var(--faint); margin-inline-start: 7px; }
-.wc-e p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--dim); direction: ltr; text-align: left; }
-.wc-e p.short { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.wc-note { font-size: 12.5px; color: var(--faint); margin-bottom: 9px; }
 @media (prefers-reduced-transparency: reduce) { .word-card { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) { .word-card { background: var(--card); box-shadow: 0 0 0 1.5px var(--ink); } }
 @media (prefers-reduced-motion: reduce) { .word-card, .word-card.away { transform: none; transition: opacity 140ms linear, visibility 0s; } .wc-wait { animation: none; } }
@@ -200,9 +182,14 @@ body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz 
   .picker .pick:nth-of-type(3) { border-radius: 0 0 16px 16px; }
   .picker .today { border-radius: 16px; min-height: 52px; background: var(--ink); color: var(--paper); }
   .say-form { background: var(--paper); box-shadow: none; }
-  .say-form + .grp { margin-top: 44px; }
-  /* A word's card stands just above the tabs: the microphone stays in reach. */
-  .word-card { inset-inline: 10px; width: auto; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); top: auto !important; left: 10px !important;
-    max-height: 46dvh; border-radius: 26px; }
-  .word-card.away { transform: translateY(30px) scale(.97); }
 }
+
+/* ---- after David's review (2026-12-15) ------------------------------------------ */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.src .who { font-size: 13.5px; color: var(--mark); }
+.src .body { font-size: 19px; line-height: 1.7; }
+.src .lnk { font-size: 10.5px; color: var(--faint); }
+.log-foot { position: sticky; bottom: 0; display: grid; gap: 8px; margin-top: auto; padding: 12px 0 14px; background: linear-gradient(transparent, var(--paper) 14px); }
+.log-foot .say-form { position: static; margin: 0; padding: 0; background: none; }
+.log-foot .say-form input { background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); border-radius: 22px; min-height: 44px; }
+.log-foot > .btn { justify-self: center; background: none; color: var(--dim); font-size: 13px; }

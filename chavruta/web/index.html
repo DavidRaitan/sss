@@ -186,11 +186,7 @@
 </script>
 <script type="module" src="boot.js"></script>
 <!-- A word, and what it means: tap one on the daf. -->
-<div id="word-card" class="word-card away" role="dialog" aria-label="פירוש המילה">
-  <div class="wc-top"><div class="wc-word" id="wc-word"></div><button class="wc-x" id="wc-x" aria-label="סגור"><svg class="ic"><use href="#i-close"/></svg></button></div>
-  <div class="wc-mean" id="wc-mean" aria-live="polite"></div>
-  <div class="wc-dict" id="wc-dict"></div>
-</div>
+<div id="word-card" class="word-card away" role="tooltip" aria-live="polite"></div>
 <div id="news" class="news" role="status" hidden><span id="news-text"></span><button id="news-act" class="news-act" hidden>לרענן</button><button id="news-x" class="news-x" aria-label="סגור">✕</button></div>
 </body>
 </html>
