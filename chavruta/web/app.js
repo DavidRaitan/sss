@@ -3351,7 +3351,6 @@ function openLog() {
     };
     // For a quiet room: say it by typing. The panel stays open and the turn
     // appears here; the answer still comes aloud.
-    panel.append(el("div", "grp say-label", "להקליד במקום לדבר"));
     const form = el("form", "say-form");
     const input = el("input"); input.style.flex = "1"; input.className = "btn"; input.placeholder = "מה אתה חושב שכתוב כאן?";
     input.dir = "auto";
