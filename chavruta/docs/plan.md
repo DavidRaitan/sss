@@ -219,6 +219,12 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 - **David on the second round (2026-12-15):** word note, pen on iPad and the API key page approved; tap-to-zoom on Vilna is fine.
   **Open: he wants the Vilna page itself replaced by a better-looking edition**, not the same scan sharpened (asked three
   times now). No yes to go live yet. Already ruled out: see "The Vilna page" in decisions.md.
+  **BEST LEAD (2026-12-15): `github.com/arieldaniely/talmud-text-viewe`** ("דף פתוח", live: arieldaniely.github.io/talmud-text-viewe):
+  all Shas typeset as live text at the Vilna positions (gzip JSON per tractate in `data/NN.json.gz`, 0.5-6 MB; `app.js` 16 KB draws it),
+  free fonts (Romm Vilna + Mekorot OFL, Daf Vilna GPL-3). Leaves out Mesorat HaShas / Ein Mishpat / Hagahot HaGra. To check before
+  using: LICENSE.txt, where its line positions come from, how the page looks. Viewed and rejected: yadidish HTML pages (broken
+  layout, Berakhot only). Otzaria: code MIT but page data sits in a 2 GB library file, personal-use licence, and its OT Vilna font is Otzaria-only.
+  Fallback plan: put the free Romm Vilna font into our own "Vilna live".
   **Best leads for the new Vilna page (found 2026-12-15, not yet viewed):**
   - `github.com/Otzaria/tzurat_hadaf` (code MIT, Flutter): the Vilna page as live vector text, line by line, all headings and margins.
     Reads one SQLite file `tzurat_hadaf.db` (page JSON, zstd; format in its `doc/DAF-FORMAT.md`). To check: where the db is
