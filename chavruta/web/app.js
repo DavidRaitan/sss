@@ -553,7 +553,7 @@ async function renderVilnaText() {
 let vilnaTap = null;
 function vilnaAct(target) {
   const c = target.closest && target.closest(".vc");
-  if (c) { selectLine(+c.dataset.n, { scroll: "side" }); openSources(+c.dataset.n, c.dataset.ref); return; }
+  if (c) { selectLine(+c.dataset.n, { scroll: "side", only: c.dataset.ref }); openSources(+c.dataset.n, c.dataset.ref); return; }
   const g = target.closest && target.closest(".vseg");
   if (g) selectLine(+g.dataset.n, { scroll: "side" });
   const w = target.closest && target.closest(".vseg .w");
@@ -967,7 +967,10 @@ function selectLine(n, opts) {
     for (const col of [$("col-inner"), $("col-outer")]) {
       const cs = [...col.querySelectorAll(".c")];
       const target = cs.find((c) => +c.dataset.n === S.line) || cs.filter((c) => +c.dataset.n < S.line).pop();
-      if (target && !visible(target, col)) col.scrollTo({ top: target.offsetTop - 40, behavior: "smooth" });
+      if (!target) continue;
+      // Where it begins is what must show: a long Tosafot never fits whole.
+      const at = target.getBoundingClientRect().top - col.getBoundingClientRect().top;
+      if (at < 0 || at > col.clientHeight - 60) col.scrollTo({ top: target === cs[0] ? 0 : col.scrollTop + at - 24, behavior: "smooth" });
     }
   }
 }
@@ -2604,6 +2607,7 @@ function openPanel(build, kind) {
   panel.scrollTop = 0;
   const was = $("over").classList.contains("open") && S.panel;
   S.panel = kind || "other";
+  panel.dataset.kind = S.panel;
   if (PHONE.matches) {
     picking(false);
     if (DESK.open) deskClose();            // one thing at a time on a phone

@@ -82,7 +82,9 @@ main { padding: 4px 18px 14px; }
 .c.on::before { background: var(--quote); transition-duration: 160ms; }
 .c.on::after { opacity: 1; transition-duration: 160ms; }
 .c.other { border: 0; }
-.vilna .vc.on { background: color-mix(in srgb, var(--glow) 45%, transparent); }
+.vilna .vc.on { background: none; }
+.vilna .vdib { border-radius: 3px; box-shadow: 1.5px 0 0 var(--rule); transition: background-color 600ms ease, box-shadow 600ms ease; }
+.vilna .vc.on .vdib { background: var(--glow); box-shadow: 1.5px 0 0 var(--quote); transition-duration: 160ms; }
 .linear .line { border-radius: 16px; }
 .scan-foot { color: var(--faint); }
 
@@ -201,3 +203,9 @@ body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz 
 .log-foot .say-form { position: static; margin: 0; padding: 0; background: none; }
 .log-foot .say-form input { background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); border-radius: 22px; min-height: 44px; }
 .log-foot > .btn { justify-self: center; background: none; color: var(--dim); font-size: 13px; }
+/* The view sheet stays as it was: no cards. */
+.panel[data-kind="view"] .set { background: none; padding: 0; margin-bottom: 16px; border-radius: 0; }
+.panel[data-kind="view"] .set .lbl { font-size: 13px; margin-bottom: 6px; }
+.panel[data-kind="view"] .view-set .opts { background: var(--desk); border-radius: 10px; }
+.panel[data-kind="view"] .sizer .btn { background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
+.panel[data-kind="log"] { display: flex; flex-direction: column; padding-bottom: 0; }
