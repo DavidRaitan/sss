@@ -198,3 +198,15 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 9. **Settings (9, 10, 14, 20), opening a daf (11), desk (21):** design approved, without the white.
 10. **Apple Pencil:** let him write on the page with a pen. How is ours to think through.
 11. **API keys:** let a user put in their own key: OpenAI, OpenRouter and other common ones. Maybe later: pay and we supply it.
+
+**Progress on that list (2026-12-15, later)** – committed on the trial branch, *not yet looked at in pictures*:
+- Done in code: 1 (old cream colors; `--card` is cream on cream), 3 (`#word-card` is a two-line note beside the word; the
+  dictionary text and `/api/word?more` are gone; `words.py` in the shots folder still calls `more`), 6 (no title or quote, text 19px,
+  small source), 7 (`.log-foot`: box and copy button at the bottom).
+- Next, 4: in `app.js` comments are `.c` (side columns, ~line 815) and `.vc` (Vilna live, ~line 402), both with `data-n` and `data-ref`;
+  `selectLine` sets `.on`. Plan: a faint thin line at each comment's start; nothing lit until the learner taps or moves; a tapped
+  comment lights only itself (by `ref`), first 2 lines only, gold line + soft yellow, fading out when left.
+- Then 8 (old view sheet back), 5 (better Vilna page: research first), 10 (pen), 11 (own API keys), full tests, new `marked/` pictures.
+- How to run the browser suite here: copy `tests/e2e.py` to the scratchpad with `channel="chrome"` in place of `executable_path`, HERE set to
+  the tests folder, `PYTHONPATH=tests`, and `worker/.dev.vars` set aside meanwhile (put it back after). Phone top bar must be under 64px.
+- `marked.py` ring positions are by hand, in 330- and 760-wide units: redo them when the layout moves.
