@@ -543,7 +543,8 @@ async function renderVilnaText() {
   open.textContent = "הדף הסרוק ב-HebrewBooks ↗";
   if (page) open.href = page; else open.removeAttribute("href");
   $("scan-credit").textContent = "כצורת ש״ס וילנא";
-  for (const node of box.querySelectorAll(".vseg, .vc")) node.classList.toggle("on", +node.dataset.n === S.line);
+  for (const node of box.querySelectorAll(".vseg")) node.classList.toggle("on", +node.dataset.n === S.line);
+  lightComments(S.litOnly);
   markRead(null);
 }
 // A tap on a line of the gemara: that line; on a comment: that line, and the
@@ -805,7 +806,7 @@ function fillColumn(col, names) {
           c.append(el("span", "dib", e.dibur), document.createTextNode(" – "));
         }
         const t = el("span", "ctext", rest); c.append(t);
-        c.onclick = () => { selectLine(seg.n, { scroll: "gemara" }); openSources(seg.n, e.ref); };
+        c.onclick = () => { selectLine(seg.n, { scroll: "gemara", only: e.ref }); openSources(seg.n, e.ref); };
         col.append(c);
       }
     }
@@ -927,14 +928,27 @@ function visible(node, container) {
   return a.top >= b.top + 20 && a.bottom <= b.bottom - 20;
 }
 
+// Rashi and Tosafot are dark until the learner goes somewhere: then the comments
+// of that line are lit, or, when one was tapped, that one alone.
+function lightComments(only) {
+  const key = S.pack.ref + "|" + S.line;
+  if (S.litAt === undefined || S.litAt.split("|")[0] !== S.pack.ref) S.litAt = key;      // a page just opened
+  else if (only || key !== S.litAt) S.litAt = S.pack.ref + "|moved";
+  S.litOnly = only || null;
+  const lit = S.litAt.endsWith("|moved");
+  for (const node of document.querySelectorAll(".c, .vc"))
+    node.classList.toggle("on", lit && +node.dataset.n === S.line && (!only || node.dataset.ref === only));
+}
+
 function selectLine(n, opts) {
   if (!S.pack) return;
   opts = opts || {};
   const max = S.pack.segments.length;
   S.line = Math.min(Math.max(1, n), max);
   remember("line." + S.pack.ref, S.line);        // to pick up at this line next time
-  for (const node of document.querySelectorAll(".seg, .line, .c, .vseg, .vc"))
+  for (const node of document.querySelectorAll(".seg, .line, .vseg"))
     node.classList.toggle("on", +node.dataset.n === S.line);
+  lightComments(opts.only);
   const sec = sectionOf(S.line);
   $("where").textContent = "שורה " + S.line + " מתוך " + max +
     (sec && sec.label ? " · " + sec.label + " (" + sec.from + "–" + sec.to + ")" : "");
