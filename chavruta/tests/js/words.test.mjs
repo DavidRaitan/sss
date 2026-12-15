@@ -1,7 +1,7 @@
 // A word of the daf: the line decides which dictionary entries are this word.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bare, entries, meaning } from "../../web/lib/words.js";
+import { bare, entries, meaning, lookup } from "../../web/lib/words.js";
 
 const RAW = [
   { parent_lexicon: "Jastrow Dictionary", headword: "קוֹרָא", content: { senses: [{ definition: "<i>heron</i>" }] } },
@@ -28,4 +28,18 @@ test("the model sees the line and its translation, and picks the entry that is t
   assert.equal(got.en, "recite");
   assert.deepEqual(got.entries, [1]);           // not the heron, and nothing that is not there
   assert.match(m.asked, /recite Shema/);
+});
+
+test("a blank answer is asked again from the line alone, and never shown as an answer", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("no network in tests"); };
+  try {
+    const answers = [{ en: "", he: "" }, { en: "recite", he: "קוראים" }], asked = [];
+    const twice = { async json(system, messages) { asked.push(messages[0].content); return answers.shift() || {}; } };
+    assert.equal((await lookup("קורין", SEG, "Test 2a", twice)).meant.en, "recite");
+    assert.equal(asked.length, 2);
+    const mute = { async json() { return {}; } };
+    assert.equal((await lookup("שמע", SEG, "Test 2a", mute)).meant, null);
+    assert.equal((await lookup("שמע", SEG, "Test 2a", llm({ en: "hear" }))).meant.en, "hear");   // the blank was not kept
+  } finally { globalThis.fetch = real; }
 });

@@ -397,6 +397,7 @@ async function get(url, arg) {
     if (!allowed(ref) || !wordbook.bare(w) || w.length > 60) return fail(path, 400, "need_ref_and_word");
     const seg = (await load_pack(ref)).segments.find((s) => s.n === +arg("n"));
     if (!seg) return fail(path, 404, "no_such_line");
+    if (arg("more")) return json({ "entries": await wordbook.more(w, seg, ref) });
     return json(await wordbook.lookup(w, seg, ref));
   }
   if (path === "/api/masechtot") return json({ "masechtot": MASECHTOT });

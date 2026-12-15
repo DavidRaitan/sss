@@ -726,6 +726,12 @@ async function askWord(node) {
   if (mine !== wordAsked) return;              // another word since, or closed
   drawWord(got);
   placeWord(node);
+  if (!got || !got.meant || got.entries.length) return;
+  try {                                        // the dictionaries, under its base form: they come after
+    const r = await api("/api/word?" + new URLSearchParams({ ref, n, w: text, more: 1 }));
+    const { entries } = r.ok ? await r.json() : { entries: [] };
+    if (mine === wordAsked && entries.length) { drawEntries(entries); placeWord(node); }
+  } catch (e) { /* the meaning stands without them */ }
 }
 function drawWord(got) {
   const mean = $("wc-mean"), dict = $("wc-dict"), m = got && got.meant;
@@ -740,7 +746,11 @@ function drawWord(got) {
   } else if (!got || !got.entries.length) mean.append(el("div", "m2", "לא מצאתי פירוש למילה הזאת."));
   if (!got || !got.entries.length) return;
   if (!m) dict.append(el("div", "wc-note", "מהמילון, לפי האיות בלבד. ייתכן שזו מילה אחרת."));
-  for (const e of got.entries) {
+  drawEntries(got.entries);
+}
+function drawEntries(entries) {
+  const dict = $("wc-dict");
+  for (const e of entries) {
     const box = el("div", "wc-e"), p = el("p", "short", e.text.join(" · "));
     box.append(el("b", null, e.head), el("span", "bk", e.book), p);
     p.onclick = () => p.classList.toggle("short");

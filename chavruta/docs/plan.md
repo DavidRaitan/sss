@@ -145,7 +145,7 @@ to test before voice is in the way.
 - The copy: `~/sss-design`, branch `claude/apple-design-lookup`, cut from 338e383. Don't push it or merge
   it into `claude/cloudflare-experiment` (that push deploys) until he chooses.
 - Run: preview server `chavruta-design` in `~/VS Code/.claude/launch.json`, port 8771. `worker/.dev.vars`
-  there holds a dummy OpenAI key, so pages and lookup work but voice answers don't.
+  there (git-ignored) holds the real OpenAI key.
 - Pictures: `~/sss-design-shots/shoot.py before|after` (installed Chrome; phone + computer, light + dark)
   writes to `~/sss-design-shots/{before,after}/`.
 - `~/sss-cloudflare` has uncommitted edits to CLAUDE.md and README.md from another session: leave them.
@@ -166,6 +166,10 @@ build a question bank; Zichru's questions only with their permission.
   - **The dictionary alone is wrong often:** Sefaria's only entry for קורין ("recite") is Jastrow's "heron". So the cheap model
     reads the line and its translation, gives the meaning there, and picks which entries really are the word. Kept in kv `words`.
   - The scanned Vilna page is a picture, so no words to tap; every text view works.
-- **Left:** try real words (needs the real OpenAI key in `worker/.dev.vars`, from `~/sss/chavruta/.env`, as `run.sh` does),
-  look at every screen in both themes, run all tests, take the after pictures (add word-card shots to `shoot.py`),
-  side-by-side images for David, a decisions.md entry. Then he chooses.
+- **Checked with the real key:** 12 words from Berakhot 2a and Bava Metzia 2a, asked fresh 10 times each: no blank cards, meanings
+  right, half answered within 1.4 s, slowest 3.6 s. (`~/sss-design-shots/repeat.py`.) Before that the model sometimes said nothing
+  about a plain word, misled by a wrong entry, and the blank was saved; now it is asked again without the entries, and no blank is kept.
+- Side-by-side pictures for David: `~/sss-design-shots/compare/` (made by `compare.py`).
+- Tests on this Mac: `llm_web` "every request body" and "Parity" fail on the old code too. `worker.test.mjs` "not another website" fails
+  only when `worker/.dev.vars` exists (it sets OPEN); set the file aside and it passes.
+- **Left:** David chooses. If the new look: fold apple.css into app.css, a decisions.md entry, ask for his yes, then go live.
