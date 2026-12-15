@@ -213,9 +213,10 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 
 ### Progress, later the same day
 - Done: 1-9 of the list, and 10 (pen: `web/lib/ink.js`, tried with a simulated pen only, not a real Apple Pencil).
-- In progress: 11, own API keys: `web/lib/own_key.js`, the model client (`web/lib/llm.js`, `net.js`), a box in Settings.
-  Models: OpenRouter `openai/gpt-5.6-terra` / `openai/gpt-5.6-luna`; Anthropic `claude-opus-5-5` / `claude-haiku-5-5`
-  (its OpenAI-style endpoint refuses `json_object`); Google `gemini-3.8-flash` / `gemini-3.5-flash-lite`.
-- Then: all unit tests and the browser suite (put `worker/.dev.vars` aside meanwhile and put it back), new `after/`
-  pictures, `marked.py` rings redone for the new layout, send them to David, ask for his yes to go live.
-- Test scripts in `~/sss-design-shots/`: `scans.py` (five dafim), `pen.py` (a pen through Chrome).
+- Done: 11, own API keys: `web/lib/own_key.js`, `web/lib/llm.js`, the box `keyBox()` in Settings, `tests/js/own_key.test.mjs`.
+  OpenAI's key does everything; OpenRouter, Claude and Gemini only think, hearing, voice and site search stay on the app's key.
+  Tried with stand-in answers only: no real key from any of the companies yet.
+- Waiting: David looks at the 26 new marked pictures, then his yes to go live. Paid supply of keys: only an idea of his, not built.
+- Unit tests that also fail without this work: "every request body...", "Parity", and now and then "a halacha question..." (live Sefaria).
+- Test scripts in `~/sss-design-shots/`: `scans.py` (five dafim), `pen.py` (a pen through Chrome),
+  `extra.py` (dragging the pen strip, the key box), `marked.py` (the pages David gets).
