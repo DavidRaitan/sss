@@ -209,3 +209,31 @@ body.words .seg .w, body.words .vseg .w, body.words .linear .w, body.words .stz 
 .panel[data-kind="view"] .view-set .opts { background: var(--desk); border-radius: 10px; }
 .panel[data-kind="view"] .sizer .btn { background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
 .panel[data-kind="log"] { display: flex; flex-direction: column; padding-bottom: 0; }
+
+/* ---- writing on the daf (lib/ink.js) */
+.ink { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 3; }
+.col, .linear, .vilna-page { position: relative; }
+:root { --pen-red: #a8382b; --pen-blue: #2c5a8c; --pen-mark: #e3b23c; }
+@media (prefers-color-scheme: dark) { :root { --pen-red: #e58a7a; --pen-blue: #8fb8e0; --pen-mark: #b98a24; } }
+.ink .k-ink { fill: var(--ink); } .ink .k-red { fill: var(--pen-red); } .ink .k-blue { fill: var(--pen-blue); }
+.ink .k-mark { fill: none; stroke: var(--pen-mark); stroke-linecap: round; stroke-linejoin: round; opacity: .38; }
+.ink-bar { position: fixed; left: max(10px, env(safe-area-inset-left)); top: 46%; transform: translateY(-50%); z-index: 30;
+  display: flex; flex-direction: column; gap: 2px; padding: 5px; border-radius: 22px;
+  background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), 0 10px 30px rgba(40, 28, 10, .18);
+  transition: opacity 200ms ease, transform 260ms cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.ink-bar.away { opacity: 0; visibility: hidden; transform: translate(-24px, -50%); transition-delay: 0s, 0s, 260ms; }
+.ink-bar.right { left: auto; right: max(10px, env(safe-area-inset-right)); }
+.ink-bar.right.away { transform: translate(24px, -50%); }
+.ink-bar.aside { opacity: .18; pointer-events: none; }      /* the pen is writing: out of its way */
+.ink-bar.held { transition: none; touch-action: none; }
+.ink-bar { touch-action: none; }
+.ink-b { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 17px;
+  background: none; color: var(--ink); cursor: pointer; touch-action: none; transition: background-color 140ms, transform 100ms; }
+.ink-b .ic { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ink-b:active { transform: scale(.94); }
+.ink-b[aria-pressed="true"] { background: var(--fill-2, var(--fill)); }
+.ink-b.k-red { color: var(--pen-red); } .ink-b.k-blue { color: var(--pen-blue); } .ink-b.k-mark { color: var(--pen-mark); }
+.ink-b.undo { margin-top: 5px; } .ink-b:disabled { opacity: .3; }
+body.writing main { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+@media (prefers-reduced-motion: reduce) { .ink-bar, .ink-bar.away { transition: opacity 160ms; transform: translateY(-50%); } }

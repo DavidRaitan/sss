@@ -42,7 +42,7 @@ function el(tag, cls, text) {
 /* ---------------------------------------------------------------- settings */
 
 const DEFAULTS = { view: "daf", depth: "daf", language: "en", voice: "natural",
-  hearing: "api", speak: true, pause: "normal", nudges: true, checks: true, translate: false, stops: false, words: true,
+  hearing: "api", speak: true, pause: "normal", nudges: true, checks: true, translate: false, stops: false, words: true, pen: true,
   rate: 1.15, favor: {}, voices: 3, open: "last", mine: [], explain: "stz", script: "plain", voice_name: "mix", scale: 1,
   sites: ["halachayomit.co.il", "he.wikisource.org", "dafyomi.co.il"], sites_halacha: true };
 const PAUSES = { short: 1000, normal: 1500, long: 2400 };
@@ -570,7 +570,9 @@ function zoomBegin(mx, my) {
 }
 function zoomMove(g, k, mx, my) {
   g.k = Math.min(ZOOM_MAX / g.z0, Math.max(ZOOM_MIN / g.z0, k)); g.mx = mx; g.my = my;
-  g.t.style.transform = "translate(" + (mx - g.r.left - g.k * g.ex) + "px, " + (my - g.r.top - g.k * g.ey) + "px) scale(" + g.k + ")";
+  const to = "translate(" + (mx - g.r.left - g.k * g.ex) + "px, " + (my - g.r.top - g.k * g.ey) + "px) scale(" + g.k + ")";
+  if (INK) INK.zoomed(g.t, to);
+  g.t.style.transform = to;
 }
 async function zoomEnd(g) {
   const box = $("vilna");
@@ -579,6 +581,7 @@ async function zoomEnd(g) {
   const t = $("vilna-page").firstElementChild;
   if (!t) return;
   for (const n of [t, g.t]) { n.style.transform = ""; n.style.transition = ""; n.style.willChange = ""; }
+  if (INK) { INK.zoomed(t, ""); INK.refresh(); }
   const r = t.getBoundingClientRect();
   box.scrollLeft += r.left + g.k * g.ex - g.mx;           // (by the difference: right-to-left or not)
   box.scrollTop += r.top + g.k * g.ey - g.my;
@@ -746,6 +749,16 @@ document.addEventListener("scroll", (e) => {
   if (wordNode && e.target.contains && e.target.contains(wordNode)) closeWord();
 }, true);
 const applyWords = () => { document.body.classList.toggle("words", S.settings.words !== false); closeWord(); };
+
+// ---- writing on the page: a pen writes, a finger scrolls (lib/ink.js)
+let INK = null;
+Promise.all([import("./lib/ink.js"), import("./lib/store.js")]).then(([m, store]) => {
+  const daf = () => !$("page").hidden, hosts = { "col-inner": $("col-inner"), "col-gemara": $("col-gemara"),
+    "col-outer": $("col-outer"), linear: $("linear"), vilna: $("vilna-page") };
+  INK = m.inkOn({ main: document.querySelector("main"), hosts, kv: store.kv,
+    showing: (n) => (n.startsWith("col-") ? daf() && hosts[n].offsetParent !== null : n === "vilna" ? !$("vilna").hidden : !$(n).hidden),
+    ref: () => S.pack && S.pack.ref, on: () => S.settings.pen !== false });
+});
 
 function sides() {
   const m = S.pack.masechta;
@@ -3648,6 +3661,12 @@ function applyScale() {
   if (S.pack && onVilna() && !$("vilna").hidden && !$("vilna").classList.contains("is-scan")) renderVilna();   // laid out to the letter size
 }
 
+function penBox(box) {
+  const b = el("button", "btn", "לכתוב עכשיו באצבע או בעכבר");
+  b.onclick = () => { closePanel(); if (INK) INK.byHand(); };
+  box.querySelector(".opts").append(b);
+  return box;
+}
 function openSettings() {
   const choice = (key, label, options, help) => {
     const box = el("div", "set");
@@ -3695,7 +3714,9 @@ function openSettings() {
         ["all", "כל המפרשים"]], "האותיות שבהן נדפסו המפרשים. רגילות קלות יותר לקריאה."),
       choice("translate", "תרגום (בתצוגת שטיינזלץ)", [[false, "בלי"], [true, "עם תרגום"]]),
       choice("words", "פירוש מילים", [[true, "פועל"], [false, "כבוי"]],
-        "נוגעים במילה בדף, ורואים מה היא אומרת בשורה הזאת ומה כתוב עליה במילון. לא בדף הסרוק."),
+        "נוגעים במילה בדף, ורואים מה היא אומרת בשורה הזאת, באיזו שפה היא ומה השורש. לא בדף הסרוק."),
+      penBox(choice("pen", "עט על הדף", [[true, "כותב"], [false, "כבוי"]],
+        "Apple Pencil או כל עט: נוגעים בדף וכותבים, והאצבע ממשיכה לגלול. מה שכתבת נשמר במכשיר הזה.")),
       choice("stops", "לסמן עצירות", [[false, "לא"], [true, "כן"]], "איפה המשפט נגמר. כבוי כברירת מחדל — זה חלק מהלימוד."),
       choice("pause", "כמה לחכות לפני שאני עונה", [["short", "קצר"], ["normal", "רגיל"], ["long", "ארוך"]],
         "אם הוא קוטע אותך באמצע מחשבה — בחר ארוך."),

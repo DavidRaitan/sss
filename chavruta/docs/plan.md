@@ -210,3 +210,12 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 - How to run the browser suite here: copy `tests/e2e.py` to the scratchpad with `channel="chrome"` in place of `executable_path`, HERE set to
   the tests folder, `PYTHONPATH=tests`, and `worker/.dev.vars` set aside meanwhile (put it back after). Phone top bar must be under 64px.
 - `marked.py` ring positions are by hand, in 330- and 760-wide units: redo them when the layout moves.
+
+### Progress, later the same day
+- Done: 1-9 of the list, and 10 (pen: `web/lib/ink.js`, tried with a simulated pen only, not a real Apple Pencil).
+- In progress: 11, own API keys: `web/lib/own_key.js`, the model client (`web/lib/llm.js`, `net.js`), a box in Settings.
+  Models: OpenRouter `openai/gpt-5.6-terra` / `openai/gpt-5.6-luna`; Anthropic `claude-opus-5-5` / `claude-haiku-5-5`
+  (its OpenAI-style endpoint refuses `json_object`); Google `gemini-3.8-flash` / `gemini-3.5-flash-lite`.
+- Then: all unit tests and the browser suite (put `worker/.dev.vars` aside meanwhile and put it back), new `after/`
+  pictures, `marked.py` rings redone for the new layout, send them to David, ask for his yes to go live.
+- Test scripts in `~/sss-design-shots/`: `scans.py` (five dafim), `pen.py` (a pen through Chrome).

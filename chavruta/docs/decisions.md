@@ -931,3 +931,24 @@ to the mishna the gemara is on, brings its text, and recaps the pages since.
   never stops listening. Wired earbuds without a mic look like the speaker:
   then it is only a little harder to interrupt.
 - Asked by voice for "speaker mode", it says it tells them apart by itself.
+
+## The design trial (2026-12-15, branch `claude/apple-design-lookup`)
+
+David on the 22 before/after pictures: yes to the design, no to the whiter colours. Nothing goes live without his yes.
+
+- **One palette, the old cream.** Never pure white; `--ink`/`--paper` everywhere, from the pen to the scan.
+- **A word's meaning is a two-line note by the word**: `recite – קוראים`, then `עברית · שורש קרא`. No dictionary text.
+- **Nothing is yellow until touched.** A thin line marks where a comment begins; the touched one turns gold and fades
+  when you leave; a long one lights only its first two lines. The same in every view.
+- **The Vilna page is the same scan, cleaned** (`lib/clean_scan.js`), not another edition: no free modern typesetting
+  was found (2026-12-15). Paper evened out, letters sharpened, margins cropped, painted in ink on paper; 0.2-0.4 s a page
+  on the Mac. Sefaria has no Vilna scan of Niddah: there the page is built from the text, as before.
+- **A pen writes, a finger scrolls** (`lib/ink.js`). No mode to turn on; the strip of tools comes by itself, drags to
+  either side, fades while the pen writes and leaves after 25 s. A pen's tap is a finger's tap (word meaning) unless the
+  strip is open, then it is a dot. On text a stroke hangs from the letter it began at, in that text's size; on the scan,
+  in widths of the page. Each view keeps its own writing.
+- **Handwriting stays on the device** (IndexedDB `ink/<amud>`), not in D1: the record there is shared by everyone who
+  has the link. Moving it between iPad and Mac would need accounts first.
+- **A learner's own API key** stays in their browser and goes straight to the company it belongs to, never through our
+  Worker (OpenAI, OpenRouter, Anthropic and Google all allow calls from a page; checked 2026-12-15). Only an OpenAI key
+  covers voice and web search; with the others those two stay on the app's key. "Pay and we supply it" is only an idea.
