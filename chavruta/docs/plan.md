@@ -216,6 +216,9 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 - Done: 11, own API keys: `web/lib/own_key.js`, `web/lib/llm.js`, the box `keyBox()` in Settings, `tests/js/own_key.test.mjs`.
   OpenAI's key does everything; OpenRouter, Claude and Gemini only think, hearing, voice and site search stay on the app's key.
   Tried with stand-in answers only: no real key from any of the companies yet.
+- **David on the second round (2026-12-15):** word note, pen on iPad and the API key page approved; tap-to-zoom on Vilna is fine.
+  **Open: he wants the Vilna page itself replaced by a better-looking edition**, not the same scan sharpened (asked three
+  times now). No yes to go live yet. Already ruled out: see "The Vilna page" in decisions.md.
 - **All five changes below are built (2026-12-15)** on the trial branch; the changed pages were sent to David as pictures.
   Left: his yes to go live; a try on a real iPad with a real Apple Pencil. Then "the rest": 3+12 review questions and
   scores, Zichru public audio, memory stories.
