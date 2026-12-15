@@ -169,7 +169,11 @@ build a question bank; Zichru's questions only with their permission.
 - **Checked with the real key:** 12 words from Berakhot 2a and Bava Metzia 2a, asked fresh 10 times each: no blank cards, meanings
   right, half answered within 1.4 s, slowest 3.6 s. (`~/sss-design-shots/repeat.py`.) Before that the model sometimes said nothing
   about a plain word, misled by a wrong entry, and the blank was saved; now it is asked again without the entries, and no blank is kept.
-- Side-by-side pictures for David: `~/sss-design-shots/compare/` (made by `compare.py`).
+- Pictures for David: `~/sss-design-shots/marked/`, 22 pages made by `marked.py` (the plain ones in `compare/` were not enough).
+  **How he wants comparisons (2026-12-15):** one page at a time, before next to after, numbered circles on what changed,
+  and a plain note at the bottom for each number.
+- The full browser suite passes on the trial (copy of `tests/e2e.py` with `channel="chrome"`). Its one catch, the phone's
+  top bar must stay under 64px, is fixed. Not tried on a real phone yet.
 - Tests on this Mac: `llm_web` "every request body" and "Parity" fail on the old code too. `worker.test.mjs` "not another website" fails
   only when `worker/.dev.vars` exists (it sets OPEN); set the file aside and it passes.
 - **Left:** David chooses. If the new look: fold apple.css into app.css, a decisions.md entry, ask for his yes, then go live.
