@@ -217,27 +217,9 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
   OpenAI's key does everything; OpenRouter, Claude and Gemini only think, hearing, voice and site search stay on the app's key.
   Tried with stand-in answers only: no real key from any of the companies yet.
 - **David on the second round (2026-12-15):** word note, pen on iPad and the API key page approved; tap-to-zoom on Vilna is fine.
-  **Open: he wants the Vilna page itself replaced by a better-looking edition**, not the same scan sharpened (asked three
-  times now). No yes to go live yet. Already ruled out: see "The Vilna page" in decisions.md.
-  **Viewed: Daf Patuach is the look to aim for** (comparison sent to David, `~/sss-design-shots/marked2/vilna-choice.jpg`). But its
-  LICENSE.txt is personal use only: no copying its data or code to another site without the author's permission. So: build our own page
-  for the Vilna view with the same free fonts (Romm Vilna Regular/Heading/Title, OFL, 3 files 174 KB from github.com/aharonium/fonts; Mekorot for
-  Rashi script, OFL) and Sefaria's text, on our daf-renderer; the scan stays one tap away. Line breaks will not match the print exactly.
-  Waiting for David: OK to download those fonts and build it. Optional: he asks the author for permission (exact line-for-line pages).
-  **BEST LEAD (2026-12-15): `github.com/arieldaniely/talmud-text-viewe`** ("דף פתוח", live: arieldaniely.github.io/talmud-text-viewe):
-  all Shas typeset as live text at the Vilna positions (gzip JSON per tractate in `data/NN.json.gz`, 0.5-6 MB; `app.js` 16 KB draws it),
-  free fonts (Romm Vilna + Mekorot OFL, Daf Vilna GPL-3). Leaves out Mesorat HaShas / Ein Mishpat / Hagahot HaGra. To check before
-  using: LICENSE.txt, where its line positions come from, how the page looks. Viewed and rejected: yadidish HTML pages (broken
-  layout, Berakhot only). Otzaria: code MIT but page data sits in a 2 GB library file, personal-use licence, and its OT Vilna font is Otzaria-only.
-  Fallback plan: put the free Romm Vilna font into our own "Vilna live".
-  **Best leads for the new Vilna page (found 2026-12-15, not yet viewed):**
-  - `github.com/Otzaria/tzurat_hadaf` (code MIT, Flutter): the Vilna page as live vector text, line by line, all headings and margins.
-    Reads one SQLite file `tzurat_hadaf.db` (page JSON, zstd; format in its `doc/DAF-FORMAT.md`). To check: where the db is
-    published (other Otzaria repos/releases), its licence and source, which tractates it covers. Fonts it names: OT Vilna,
-    Romm Vilna Title (licence unknown), Mekorot (free), Frank Ruhl Libre (free). Plan: port the painter to a small JS module.
-  - `github.com/yadidish/shas-page-layout-html`: ready HTML pages, Berakhot 2a-64a only, no licence on the repo;
-    fonts Mekorot Vilna (GPL v2) and Mekorot Rashi (OFL).
-  - Then: show David real pages side by side, put the best one in the trial copy, keep the scan as fallback, send pictures, ask to go live.
+  **Vilna replaced (2026-12-15):** he chose the Daf Yomi Portal's look; built in the trial on our own text (decisions.md, "The Vilna page").
+  Checked on 12 varied amudim (no text over text), phone, iPad size, computer, dark. Pictures: `~/sss-design-shots/marked3/`.
+  **Waiting for David:** does he like it, and his yes to go live. Possible later: side notes (Mesorat HaShas, Ein Mishpat) from Sefaria's links.
 - **All five changes below are built (2026-12-15)** on the trial branch; the changed pages were sent to David as pictures.
   Left: his yes to go live; a try on a real iPad with a real Apple Pencil. Then "the rest": 3+12 review questions and
   scores, Zichru public audio, memory stories.

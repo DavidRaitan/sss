@@ -139,7 +139,8 @@ is: on the page, Rishonim, Acharonim, then halacha, Tanakh, parallels. **תמל�
 transcript, and has a box for typing when you cannot speak.
 
 **Five ways to see the page** (תצוגה):
-- *וילנא* — the printed page itself: the Vilna Shas scan (Romm, 1880–86, from the
+- *וילנא* — the page set anew in the look of the modern printings; one tap in its footer shows the old
+  printed page itself: the Vilna Shas scan (Romm, 1880–86, from the
   National Library's copy, as Sefaria keeps it), painted in the app's paper and ink —
   warm in dark mode too. Double-tap to zoom in where you tap, and again for the whole
   page; pinch with two fingers (or the trackpad) for any size.

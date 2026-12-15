@@ -418,10 +418,11 @@ const scanFor = (ref) => {
   const url = m && "https://manuscripts.sefaria.org/vilna-romm/" + m[1].replace(/ /g, "_") + "_" + m[2] + ".jpg";
   return url && { direct: url, proxied: null };
 };
+let vilnaScan = null;                                   // the ref whose old scan was asked for
 let vilnaText = null;                                   // the ref whose scan could not be had
 let vilnaSource = null;                                 // {ref, img}: the scan as loaded, to repaint when the theme turns
 function renderVilna() {
-  const pack = S.pack, scan = S.settings.view === "live" || vilnaText === pack.ref ? null : scanFor(pack.ref);
+  const pack = S.pack, scan = S.settings.view === "vilna" && vilnaScan === pack.ref && vilnaText !== pack.ref ? scanFor(pack.ref) : null;
   if (!scan) return renderVilnaText();
   ++vilnaToken;
   const box = $("vilna-page");
@@ -436,6 +437,7 @@ function renderVilna() {
   sizeScan();
   const open = $("scan-open");
   open.textContent = "הדף בגודל מלא ↗"; open.href = scan.direct;
+  $("scan-swap").hidden = false; $("scan-swap").textContent = "חזרה לדף הנקי";
   $("scan-credit").textContent = "דפוס וילנא, האלמנה והאחים ראם · הספרייה הלאומית, דרך ספריא";
   return Promise.resolve();
 }
@@ -515,12 +517,30 @@ function sizeScan() {
   const fit = Math.max(280, Math.min($("vilna").clientWidth - 10, 900));
   shown.style.width = Math.round(fit * vilnaZoom) + "px";
 }
+// וילנא: the page set anew, as the modern printings have it -- tight even lines,
+// Rashi script with its opening words bold, the title line above, no side margins.
+// וילנא חי: the same text, larger and looser, to the letter size chosen.
+$("scan-swap").onclick = () => {
+  vilnaScan = vilnaScan === S.pack.ref ? null : S.pack.ref;
+  vilnaZoom = 1; closeWord(); renderVilna(); $("vilna").scrollTo(0, 0);
+};
+async function vilnaHead(p) {
+  const { chapterOf, nthChapter } = await import("./lib/chapters.js");
+  const m = S.masechtot.find((x) => x.name === p.masechta), c = chapterOf(p.masechta, p.daf, p.amud);
+  const head = el("div", "vhead " + p.amud);
+  const title = el("span", "vtitle");
+  if (c) title.append(el("span", null, c.name), el("span", null, nthChapter(c.nth, (n) => geresh(hebNum(n)))));
+  title.append(el("span", null, m ? m.he : p.masechta));
+  head.append(title, el("span", "vdaf", hebNum(p.daf) + (p.amud === "b" ? ":" : ".")));
+  return head;
+}
 async function renderVilnaText() {
   const token = ++vilnaToken, pack = S.pack, p = parseRef(pack.ref);
   const box = $("vilna-page");
   $("vilna").classList.remove("is-scan");
   if (!DAFR) DAFR = (await import("./vendor/daf-renderer/daf-renderer.esm.js")).default;
   if (document.fonts && document.fonts.ready) await document.fonts.ready;   // it measures the text: fonts first
+  const book = S.settings.view === "vilna", head = book && p ? await vilnaHead(p) : null;
   if (token !== vilnaToken || S.pack !== pack) return;
   // The gemara, its lines as spans (and its words, so reading is followed on it too).
   const main = el("div");
@@ -529,27 +549,47 @@ async function renderVilnaText() {
     s.append(words(seg.he, seg.n, false));
     main.append(s, document.createTextNode(" "));
   }
+  if (book && p) {                                        // a chapter's first word, large
+    const { opensAt } = await import("./lib/chapters.js");
+    for (const n of opensAt(p.masechta, p.daf, p.amud)) {
+      const w = main.querySelector('.vseg[data-n="' + n + '"] .w');
+      if (w) w.classList.add("opens");
+    }
+  }
+  // ...and the first word of Rashi and of Tosafot.
+  const large = (html) => (book ? html.replace(/<b class="vdib">([^\s<]+)/, '<b class="vdib"><span class="vopen">$1</span>') : html);
   const { inner, outer } = sides();
   // As wide as the screen allows, up to a book's page; then closer, if double-tapped.
-  const width = Math.max(300, Math.min($("vilna").clientWidth - 10, 640)) * vilnaZoom;
-  const k = (width / 360) * (S.settings.scale || 1);
+  const width = Math.max(300, Math.min($("vilna").clientWidth - (book ? 24 : 10), book ? 860 : 640)) * vilnaZoom;
+  const k = (width / 360) * (book ? 1 : S.settings.scale || 1);
   const px = (v) => (v * k).toFixed(2) + "px";
   const cs = getComputedStyle(document.documentElement);
-  const host = el("div", "vilna-host");
-  box.replaceChildren(host);
+  const host = el("div", "vilna-host" + (book ? " book" : ""));
+  const sheet = el("div", "vilna-sheet");
+  if (head) { head.style.width = width + "px"; head.style.fontSize = px(14.5); sheet.append(head); }
+  sheet.append(host);
+  box.replaceChildren(sheet);
+  const side = book ? cs.getPropertyValue("--rashi").trim() : cs.getPropertyValue("--cfont").trim() || "serif";
   const r = DAFR(host, {
-    contentWidth: width + "px", mainWidth: "46%",
-    padding: { vertical: px(7), horizontal: px(10) },
-    fontFamily: { main: cs.getPropertyValue("--square").trim(), inner: cs.getPropertyValue("--cfont").trim() || "serif",
-      outer: cs.getPropertyValue("--cfont").trim() || "serif" },
-    fontSize: { main: px(13), side: px(8.6) }, lineHeight: { main: px(18.5), side: px(12.4) },
+    contentWidth: width + "px", mainWidth: book ? "44%" : "46%",
+    padding: { vertical: px(book ? 5 : 7), horizontal: px(10) },
+    fontFamily: { main: cs.getPropertyValue("--square").trim(), inner: side, outer: side },
+    fontSize: book ? { main: px(10.8), side: px(7.7) } : { main: px(13), side: px(8.6) },
+    lineHeight: book ? { main: px(11.8), side: px(9.6) } : { main: px(18.5), side: px(12.4) },
   });
-  r.render(main.innerHTML, vilnaComments(inner), vilnaComments(outer), p && p.amud === "b" ? "b" : "a");
+  r.render(main.innerHTML, large(vilnaComments(inner)), large(vilnaComments(outer)), p && p.amud === "b" ? "b" : "a");
+  // Its texts stand absolutely: the page is as tall as the lowest line of any of them.
+  let low = 0;
+  for (const last of host.querySelectorAll(".vseg:last-of-type, .vc:last-of-type"))
+    for (const q of last.getClientRects()) low = Math.max(low, q.bottom);
+  if (low) host.style.minHeight = Math.ceil(low - host.getBoundingClientRect().top) + "px";
   const api = window.API || {};
   const open = $("scan-open");
   const page = api.scan_page && api.scan_page(pack.ref);
-  open.textContent = "הדף הסרוק ב-HebrewBooks ↗";
+  open.textContent = book ? "HebrewBooks ↗" : "הדף הסרוק ב-HebrewBooks ↗";
   if (page) open.href = page; else open.removeAttribute("href");
+  const swap = $("scan-swap");
+  swap.hidden = !(book && vilnaText !== pack.ref && scanFor(pack.ref)); swap.textContent = "הסריקה הישנה";
   $("scan-credit").textContent = "כצורת ש״ס וילנא";
   for (const node of box.querySelectorAll(".vseg")) node.classList.toggle("on", +node.dataset.n === S.line);
   lightComments(S.litOnly);

@@ -78,7 +78,9 @@ worker/src/index.js /x/openai/v1/* (key added), /x/voice (TTS GET, edge-cached),
 They live in `S.settings.view`. `openView()` builds the phone sheet; the header buttons
 are `#v-*`.
 
-- **וילנא** (`vilna`): the real scanned Romm Vilna page (1880–86, NLI's copy), as Sefaria
+- **וילנא** (`vilna`): the page set anew from its text in a modern print look (`renderVilnaText`, `book`; see decisions.md).
+  The scan below is one tap away in its footer (`#scan-swap`).
+- **The old scan**: the real scanned Romm Vilna page (1880–86, NLI's copy), as Sefaria
   hosts it.
   - Source: `https://manuscripts.sefaria.org/vilna-romm/<Masechet_with_underscores>_<daf><a|b>.jpg`,
     1530×2450. Sefaria's manuscripts API lists it under slug `romm-vilna-pressing-(1880-86-ce)`.

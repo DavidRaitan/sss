@@ -254,3 +254,19 @@ body.writing main { cursor: crosshair; user-select: none; -webkit-user-select: n
 .key-who .btn { flex: 1 1 auto; min-width: 0; padding: 7px 4px; font-size: 13px; white-space: nowrap; text-align: center; justify-content: center; }
 /* An iPad mini held upright has the phone's bar: the pen's tools take the hint's row. */
 @media (max-width: 760px) { .ink-bar { grid-area: state; justify-self: center; margin-block: 6px; } body.pen-out .state { display: none; } }
+
+/* וילנא, set anew: the look of the modern printings, in the app's own ink and paper. */
+.vilna-host.book { font-weight: 400; }
+.book .vdib { font-family: inherit; font-weight: 800; box-shadow: none; }
+.book .w.head { font-size: 1.22em; font-weight: 700; line-height: 0; }
+.book .w.opens { font-size: 1.5em; font-weight: 700; line-height: 0; }
+.book .vopen { font-family: var(--square); font-size: 1.35em; font-weight: 700; line-height: 0; }
+.book .vseg.on { box-shadow: none; }
+.vhead { margin: 0 auto .42em; display: flex; align-items: baseline; justify-content: space-between; direction: rtl;
+  font-family: var(--square); font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.vhead.b { flex-direction: row-reverse; }
+.vtitle { flex: 1; display: flex; justify-content: center; gap: 1.1em; }
+.vhead .vdaf { flex: none; }
+.scan-foot button { font: inherit; color: var(--dim); background: none; border: 0; padding: 10px 6px; margin: -10px 0; cursor: pointer; margin-inline-start: auto; }
+.scan-foot button:active { opacity: .55; }
+.scan-foot a, .scan-foot button { white-space: nowrap; }
