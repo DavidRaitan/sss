@@ -28,6 +28,7 @@
 // ("Error code: 400 - {'error': {...}}"), so that _rejects() reads the same words.
 
 import { config, request } from "./net.js";
+import { own, COMPANIES } from "./own_key.js";
 import { re, search, match, sub, finditer, strip, pysplit, rsplit, str, repr, any, sorted, truthy } from "./py.js";
 
 export const DEFAULTS = {
@@ -222,9 +223,11 @@ async function* chunks(response, seconds, ctl) {
   }
 }
 
-/** What `OpenAI(max_retries=2, timeout=60)` was, over config.openai. */
+/** What `OpenAI(max_retries=2, timeout=60)` was, over config.openai -- or, with `to`
+ * ({root, headers}), straight to the company of the learner's own key. */
 export class OpenAIClient {
-  constructor({ timeout = 60, max_retries = 2 } = {}) {
+  constructor({ timeout = 60, max_retries = 2, to = null } = {}) {
+    this.to = to;
     this.timeout = timeout;
     this.max_retries = max_retries;
     const create = (path, opts = {}) => (kwargs) => this._create(path, kwargs, opts);
@@ -242,7 +245,7 @@ export class OpenAIClient {
   }
 
   with_options({ timeout = null, max_retries = null } = {}) {
-    return new OpenAIClient({ timeout: timeout ?? this.timeout, max_retries: max_retries ?? this.max_retries });
+    return new OpenAIClient({ timeout: timeout ?? this.timeout, max_retries: max_retries ?? this.max_retries, to: this.to });
   }
 
   /** One request, retried as the SDK retried it: [Response, AbortController]. */
@@ -250,13 +253,14 @@ export class OpenAIClient {
     for (let nb = 0; ; nb++) {
       const remaining = this.max_retries - nb;
       const ctl = new AbortController();
-      const headers = { "Accept": accept };
+      const headers = { "Accept": accept, ...(this.to ? this.to.headers : {}) };
       let body = null;
       if (json !== null) { headers["Content-Type"] = "application/json"; body = JSON.stringify(json); }
       if (form !== null) body = form();           // FormData sets its own boundary
       let response;
       try {
-        response = await request(config.openai + path, { method, headers, body, timeout: this.timeout, signal: ctl.signal });
+        response = await request((this.to ? this.to.root : config.openai) + path,
+          { method, headers, body, timeout: this.timeout, signal: ctl.signal, direct: !!this.to });
       } catch (e) {
         if (remaining > 0) { await sleep(retry_timeout(nb)); continue; }
         throw timed_out(e) ? new APITimeoutError() : new APIConnectionError();
@@ -338,8 +342,15 @@ export class LLM {
       throw new ModelError("unknown provider " + repr(this.provider));
     }
     const picked = DEFAULTS[this.provider];
-    this.heavy = heavy || models.heavy || picked["heavy"];
-    this.cheap = cheap || models.cheap || picked["cheap"];
+    // The learner's own key, if they gave one: OpenAI's does everything; another
+    // company's only thinks, with its own models.
+    this.own = this.provider === "openai" ? own() : null;
+    const theirs = this.own && !COMPANIES[this.own.company].all ? COMPANIES[this.own.company] : null;
+    this.search = models.cheap || picked["cheap"];
+    this.heavy = heavy || (theirs && (this.own.model || theirs.heavy)) || models.heavy || picked["heavy"];
+    this.cheap = cheap || (theirs && theirs.cheap) || this.search;
+    this.plain = !!(theirs && theirs.plain);      // takes no json_object: the JSON is asked for in words
+    this.theirs = theirs;
     this.stt = models.stt || picked["stt"] || null;
     this.tts = models.tts || picked["tts"] || null;
     this.voice = models.voice || picked["voice"] || null;
@@ -348,6 +359,7 @@ export class LLM {
     // a turn to a few seconds; raise it if answers feel shallow.
     this.effort = config.effort ?? "low";
     this._client = null;
+    this._thinker = null;
   }
 
   get can_hear() {
@@ -362,7 +374,9 @@ export class LLM {
     if (this._client === null) {
       if (this.provider === "openai") {
         // The key is the Worker's: the browser never holds it.
-        this._client = new OpenAIClient({ max_retries: 2, timeout: 60 });
+        // (Unless the learner gave an OpenAI key of their own.)
+        this._client = new OpenAIClient({ max_retries: 2, timeout: 60,
+          to: this.own && COMPANIES[this.own.company].all ? this._theirs() : null });
       } else {
         throw new ModelError("anthropic provider not available in the browser");
       }
@@ -370,14 +384,33 @@ export class LLM {
     return this._client;
   }
 
+  /** Where the learner's own key goes: straight to its company. */
+  _theirs() {
+    const c = COMPANIES[this.own.company];
+    return { root: c.root, headers: { "Authorization": "Bearer " + this.own.key, ...(c.headers || {}) } };
+  }
+
+  /** Who thinks: the learner's company, or the same as everything else. */
+  get thinker() {
+    if (!this.own || COMPANIES[this.own.company].all) return this.client;
+    return (this._thinker ||= new OpenAIClient({ max_retries: 2, timeout: 60, to: this._theirs() }));
+  }
+
+  /** What this company is known not to take, left out before it has to refuse. */
+  _fit(kwargs) {
+    if (!this.theirs) return;
+    for (const k of this.theirs.drops || []) delete kwargs[k];
+    if (this.theirs.least && kwargs["reasoning_effort"] === "none") kwargs["reasoning_effort"] = this.theirs.least;
+  }
+
   // A spoken partner cannot wait out a hung request: the client default is a
   // minute per try with two retries, which in use left the learner staring at
   // "listening" for over a minute before an error. Short leashes, one retry.
   static LEASH = { "hear": [15, 1], "cheap": [12, 1], "heavy": [50, 1], "speak": [20, 1] };
 
-  leashed(job) {
+  leashed(job, thinks = false) {
     const [timeout, retries] = LLM.LEASH[job];
-    return this.client.with_options({ timeout, max_retries: retries });
+    return (thinks ? this.thinker : this.client).with_options({ timeout, max_retries: retries });
   }
 
   async models() {
@@ -419,10 +452,11 @@ export class LLM {
                      "messages": [{ "role": "system", "content": system }, ...messages] };
     if (effort || this.effort) kwargs["reasoning_effort"] = effort || this.effort;
     if (cache_key) kwargs["prompt_cache_key"] = cache_key;
+    this._fit(kwargs);
     let stream = null;
     for (let _ = 0; _ < 6; _++) {
       try {
-        stream = await this.leashed("heavy").chat.completions.create(kwargs);
+        stream = await this.leashed("heavy", true).chat.completions.create(kwargs);
         break;
       } catch (exc) {
         if (_rejects(exc, "stream")) break;
@@ -462,7 +496,8 @@ export class LLM {
     };
     if (effort) kwargs["reasoning_effort"] = effort;
     if (cache_key) kwargs["prompt_cache_key"] = cache_key;
-    if (as_json) kwargs["response_format"] = { "type": "json_object" };
+    if (as_json && !this.plain) kwargs["response_format"] = { "type": "json_object" };
+    this._fit(kwargs);
 
     // Each parameter below is dropped, one at a time, if the model says it
     // does not take it -- a model name we have not tested should degrade,
@@ -471,7 +506,7 @@ export class LLM {
     for (let _ = 0; _ < 6; _++) {
       let response;
       try {
-        response = await this.leashed(job).chat.completions.create(kwargs);
+        response = await this.leashed(job, true).chat.completions.create(kwargs);
       } catch (exc) {
         if ("reasoning_effort" in kwargs && _rejects(exc, "reasoning_effort", "reasoning effort")) {
           const nxt = ladder[kwargs["reasoning_effort"]];
@@ -534,7 +569,7 @@ export class LLM {
     // site's own text and not a search engine's retelling of it.
     if (this.provider !== "openai" || !truthy(domains)) return [];
     domains = [...domains];
-    const kwargs = { "model": this.cheap, "input": query,
+    const kwargs = { "model": this.search, "input": query,
                      "tools": [{ "type": "web_search", "filters": { "allowed_domains": [...domains] } }],
                      "include": ["web_search_call.action.sources"] };
     let response;

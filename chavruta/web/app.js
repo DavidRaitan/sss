@@ -141,7 +141,7 @@ async function checkHealth() {
     return;
   }
   const h = S.health;
-  if (!h.key) setStatus("warn", "אין מפתח", "הוסף OPENAI_API_KEY לקובץ .env והפעל מחדש");
+  if (!h.key) setStatus("warn", "אין מפתח", "אפשר להוסיף מפתח משלך בהגדרות");
   else if (h.sefaria === false) setStatus("warn", "הספרייה לא זמינה", "דפים שכבר נפתחו עדיין עובדים");
   else setStatus("ok", "מוכן", h.heavy + " · " + h.cheap);
 }
@@ -1859,7 +1859,7 @@ function failed(err, stage, since) {
 
 function explain(err) {
   const code = (err && (err.code || err.message)) || "";
-  if (/OPENAI_API_KEY|api key|401/i.test(code)) return "המפתח ל-OpenAI לא עובד — בדוק את .env.";
+  if (/OPENAI_API_KEY|api key|401/i.test(code)) return S.health && S.health.own ? "המפתח שלך ל-" + S.health.own + " לא עובד. אפשר להחליף אותו בהגדרות." : "המפתח ל-OpenAI לא עובד.";
   if (/sefaria/.test(code)) return "לא הצלחתי להגיע לספרייה.";
   if (/model/.test(code)) return "המודל לא ענה. נסה שוב בעוד רגע.";
   return "משהו השתבש — נסה שוב.";
@@ -3667,6 +3667,61 @@ function penBox(box) {
   box.querySelector(".opts").append(b);
   return box;
 }
+// The learner's own API key (lib/own_key.js): kept here, sent only to its company.
+function keyBox() {
+  const box = el("div", "set keybox");
+  box.append(el("div", "lbl", "מפתח API משלך"));
+  import("./lib/own_key.js").then((K) => {
+    const now = K.own();
+    let company = now ? now.company : "openai";
+    const row = el("div", "opts");
+    const key = el("input"), model = el("input"), say = el("div", "key-say"), about = el("div", "help");
+    key.type = "password"; key.autocomplete = "off"; key.spellcheck = false; key.dir = "ltr"; key.setAttribute("aria-label", "מפתח API");
+    model.type = "text"; model.autocomplete = "off"; model.spellcheck = false; model.dir = "ltr"; model.setAttribute("aria-label", "מודל");
+    if (now) model.value = now.model || "";
+    const link = el("a", "key-link"); link.target = "_blank"; link.rel = "noopener";
+    const show = () => {
+      const c = K.COMPANIES[company], cur = K.own();
+      for (const b of row.children) b.setAttribute("aria-pressed", String(b.dataset.c === company));
+      key.placeholder = cur && cur.company === company ? "שמור · …" + cur.key.slice(-4) : (c.starts || "") + "…";
+      model.hidden = !!c.all; model.placeholder = c.heavy || "";
+      link.href = c.page; link.textContent = "איפה משיגים מפתח של " + c.name + " ↗";
+      about.textContent = (c.all ? "המפתח הזה מפעיל הכול: תשובות, שמיעה וקול."
+        : "המפתח הזה עונה על השאלות. השמיעה והקול נשארים של האפליקציה. אפשר לכתוב שם של מודל אחר.") +
+        " הוא נשמר רק בדפדפן הזה, ונשלח ישר ל-" + c.name + ".";
+      off.hidden = !cur;
+      if (cur && !say.textContent) say.textContent = "עובד עכשיו עם המפתח שלך ל-" + K.COMPANIES[cur.company].name;
+    };
+    for (const [id, c] of Object.entries(K.COMPANIES)) {
+      const b = el("button", "btn", c.name); b.dataset.c = id;
+      b.onclick = () => { company = id; say.textContent = ""; model.value = now && now.company === id ? now.model || "" : ""; show(); };
+      row.append(b);
+    }
+    key.oninput = () => { const c = K.companyOf(key.value); if (c && c !== company) { company = c; model.value = ""; } say.textContent = ""; show(); };
+    const save = el("button", "btn key-save", "לבדוק ולשמור"), off = el("button", "btn", "להסיר");
+    save.onclick = async () => {
+      const cur = K.own(), k = key.value.trim() || (cur && cur.company === company ? cur.key : "");
+      if (!k) { key.focus(); return; }
+      save.disabled = true; say.className = "key-say"; say.textContent = "בודק…";
+      const why = await K.tryKey(company, k, K.COMPANIES[company].all ? "" : model.value);
+      save.disabled = false;
+      if (why) {
+        say.className = "key-say bad";
+        say.textContent = { key: "המפתח לא התקבל. כדאי להעתיק אותו שוב.", credit: "המפתח נכון, אבל אין בחשבון יתרה.",
+          model: "המפתח נכון, אבל המודל הזה לא זמין בו.", net: "לא הצלחתי לבדוק. נסה שוב בעוד רגע." }[why];
+        return;
+      }
+      K.keep(company, k, K.COMPANIES[company].all ? "" : model.value);
+      key.value = ""; say.textContent = "עובד. מעכשיו עם המפתח שלך ל-" + K.COMPANIES[company].name;
+      show(); checkHealth();
+    };
+    off.onclick = () => { K.forget(); key.value = model.value = ""; say.className = "key-say"; say.textContent = "הוסר. חזרנו למפתח של האפליקציה."; show(); checkHealth(); };
+    const acts = el("div", "key-acts"); acts.append(save, off, link);
+    box.append(row, key, model, acts, say, about);
+    show();
+  });
+  return box;
+}
 function openSettings() {
   const choice = (key, label, options, help) => {
     const box = el("div", "set");
@@ -3732,6 +3787,7 @@ function openSettings() {
         "לחיצה משמיעה דוגמה."),
       choice("hearing", "זיהוי דיבור", [["api", "מדויק, עברית ואנגלית יחד"], ["browser", "הדפדפן (חינם, שפה אחת)"]]),
     );
+    panel.append(keyBox());
     const k = el("div", "set"); k.append(el("div", "lbl", "מקשים"));
     const keys = el("div", "kbd");
     keys.innerHTML = "<kbd>רווח</kbd> מיקרופון · <kbd>←</kbd> <kbd>→</kbd> עמוד הבא / הקודם · " +

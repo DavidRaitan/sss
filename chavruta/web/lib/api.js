@@ -34,6 +34,7 @@ import * as wordbook from "./words.js";
 import { LLM, VOICE_DIRECTION, ModelError, speakable } from "./llm.js";
 import { Index, build_index as buildIndexOf } from "./masechta_index.js";
 import { Pack } from "./pack.js";
+import { COMPANIES } from "./own_key.js";
 import { READ_TO_ME, Partner, offer_choice, unit_nudge } from "./partner.js";
 
 export const SPOKEN = [];   // the words of what it said last, to know its own voice when it hears it
@@ -867,6 +868,11 @@ async function prepare_voice(body) {
   // recognised as its own voice and not taken for the learner's.
   SPOKEN.push(new Set(word_list(text)));
   SPOKEN.splice(0, Math.max(0, SPOKEN.length - 6));
+  // On the learner's own OpenAI key the Worker has no part: the page makes the sound itself.
+  if (llm.own && COMPANIES[llm.own.company].all) {
+    const [audio, mime] = await llm.speak(text);
+    return json({ "id": null, "url": URL.createObjectURL(new Blob([audio], { type: mime })) });
+  }
   return json({ "id": null, "url": voice_url(llm, text) });
 }
 
@@ -903,10 +909,10 @@ export async function health() {
     _SEFARIA.at = now();
   }
   const cached = await store.kv.keys("packs");
-  const key = !!_WORKER.key;
+  const mine = llm.own && COMPANIES[llm.own.company], key = !!_WORKER.key || !!mine;
   return { "provider": llm.provider, "heavy": llm.heavy, "cheap": llm.cheap,
-    "key": key, "sefaria": _SEFARIA.ok, "can_hear": llm.can_hear && key,
-    "can_speak": llm.can_speak && key, "cached": cached.length,
+    "key": key, "sefaria": _SEFARIA.ok, "can_hear": llm.can_hear && (!!_WORKER.key || !!(mine && mine.all)),
+    "can_speak": llm.can_speak && (!!_WORKER.key || !!(mine && mine.all)), "own": mine ? mine.name : null, "cached": cached.length,
     "index": (await store.kv.keys("index")).length > 0 };
 }
 
