@@ -456,7 +456,7 @@ function loadScan(pack, scan, shown) {
     const [src, how] = tries.shift(), img = new Image();
     if (how === "anonymous") img.crossOrigin = "anonymous";
     img.onerror = next;
-    img.onload = () => {
+    img.onload = async () => {
       if (!shown.isConnected) return;
       if (how === "plain") {                               // its pixels are not ours: the picture, filtered
         img.className = "scan in filtered"; img.dataset.ref = pack.ref; img.dataset.src = src;
@@ -464,7 +464,7 @@ function loadScan(pack, scan, shown) {
         shown.replaceWith(img); sizeScan();
         return;
       }
-      try { paintScan(img, shown); } catch (e) { next(); return; }   // pixels refused: the next way
+      try { await paintScan(img, shown); } catch (e) { next(); return; }   // pixels refused: the next way
       vilnaSource = { ref: pack.ref, img };
       shown.dataset.src = src; shown.classList.add("in");
     };
@@ -473,28 +473,25 @@ function loadScan(pack, scan, shown) {
   next();
 }
 const hexRGB = (v) => { const h = v.trim().replace("#", ""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
-function paintScan(img, canvas) {
+async function paintScan(img, canvas) {
+  const { cleanScan } = await import("./lib/clean_scan.js");
   const w = img.naturalWidth, h = img.naturalHeight, x = canvas.getContext("2d", { willReadFrequently: true });
-  canvas.width = w; canvas.height = h; canvas.style.aspectRatio = w + " / " + h;
+  canvas.width = w; canvas.height = h;
   x.drawImage(img, 0, 0);
-  const d = x.getImageData(0, 0, w, h), p = d.data;   // throws if the picture is not ours to read
-  // Its levels: the darkest ink and the paper (most of the page), from a sample.
-  const hist = new Uint32Array(256);
-  for (let i = 0; i < p.length; i += 4 * 7) hist[(p[i] * 77 + p[i + 1] * 150 + p[i + 2] * 29) >> 8]++;
-  const at = (q) => { let n = 0, all = hist.reduce((a, b) => a + b, 0); for (let v = 0; v < 256; v++) if ((n += hist[v]) >= q * all) return v; return 255; };
-  const lo = at(0.02), hi = Math.max(lo + 40, at(0.7));
-  // Each grey to a colour between the app's ink and its paper, softly.
+  const p = x.getImageData(0, 0, w, h).data;          // throws if the picture is not ours to read
+  const grey = new Uint8Array(w * h);
+  for (let i = 0; i < grey.length; i++) grey[i] = (p[i * 4] * 77 + p[i * 4 + 1] * 150 + p[i * 4 + 2] * 29) >> 8;
+  const { tone, box } = cleanScan(grey, w, h);
+  // Each grey to a colour between the app's ink and its paper.
   const cs = getComputedStyle(document.documentElement), ink = hexRGB(cs.getPropertyValue("--ink")), paper = hexRGB(cs.getPropertyValue("--paper"));
-  const lut = new Uint8ClampedArray(256 * 3);
-  for (let v = 0; v < 256; v++) {
-    let t = Math.min(1, Math.max(0, (v - lo) / (hi - lo))); t = t * t * (3 - 2 * t);
-    for (let c = 0; c < 3; c++) lut[v * 3 + c] = ink[c] + (paper[c] - ink[c]) * t;
+  canvas.width = box.w; canvas.height = box.h; canvas.style.aspectRatio = box.w + " / " + box.h;
+  const out = x.createImageData(box.w, box.h), q = out.data;
+  for (let yy = 0, o = 0; yy < box.h; yy++) for (let xx = 0; xx < box.w; xx++, o += 4) {
+    const t = tone[(yy + box.y) * w + xx + box.x] / 255;
+    for (let c = 0; c < 3; c++) q[o + c] = ink[c] + (paper[c] - ink[c]) * t;
+    q[o + 3] = 255;
   }
-  for (let i = 0; i < p.length; i += 4) {
-    const v = ((p[i] * 77 + p[i + 1] * 150 + p[i + 2] * 29) >> 8) * 3;
-    p[i] = lut[v]; p[i + 1] = lut[v + 1]; p[i + 2] = lut[v + 2];
-  }
-  x.putImageData(d, 0, 0);
+  x.putImageData(out, 0, 0);
 }
 // Light to dark (or back): the same scan, repainted in the new ink and paper.
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
