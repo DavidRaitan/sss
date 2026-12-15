@@ -177,3 +177,24 @@ build a question bank; Zichru's questions only with their permission.
 - Tests on this Mac: `llm_web` "every request body" and "Parity" fail on the old code too. `worker.test.mjs` "not another website" fails
   only when `worker/.dev.vars` exists (it sets OPEN); set the file aside and it passes.
 - **Left:** David chooses. If the new look: fold apple.css into app.css, a decisions.md entry, ask for his yes, then go live.
+
+## David's review of the 22 pictures (2026-12-15): what to build, all on the trial copy
+
+Verdict: **yes to the design, no to the colors.** Nothing goes live until he says so. Page numbers are those of `marked/`.
+
+1. **Colors stay as they were** (cream palette of `app.css`): no white cards, no new yellow. One palette for the whole app,
+   in every screen and both themes. He may revisit color later; don't push white.
+2. **Solid microphone: yes**, everywhere; it never moves.
+3. **Word lookup (2, 16):** on tap/click a *small floating note* by the word, on phone and computer alike. Two lines at most:
+   `recite – קוראים`, then `עברית · שורש קרא`. No dictionary entry, no big bottom card. On by default, off in Settings.
+4. **Rashi/Tosafot (1, 5, 12, 15, 22):** nothing yellow by default. A thin line marks where each comment starts. Tapping one (or
+   its gemara line) turns its line yellow, and it fades when you leave. For a long Tosafot light only the first 2 lines. Same on Vilna live.
+5. **Vilna page (4, 18):** the scan is old and ugly (a user called it disgusting). Find a better, more modern-looking one.
+6. **Commentaries (6, 13, 19):** no title "מפרשים · שורה 1" and no quoted line: start at "על הדף". Cards are good, in cream. Don't repeat the
+   opening words. Text bigger; who said it is enough; the source small and out of the way. The comment tapped/open is lit on the page too.
+7. **Transcript (7):** like a chat: the writing box floats at the bottom, with "copy the whole conversation" there too; no "לשתף" heading.
+   The box is not white, with a nicer border. Bigger title is good.
+8. **View sheet (8): keep the old one.** He doesn't like the change.
+9. **Settings (9, 10, 14, 20), opening a daf (11), desk (21):** design approved, without the white.
+10. **Apple Pencil:** let him write on the page with a pen. How is ours to think through.
+11. **API keys:** let a user put in their own key: OpenAI, OpenRouter and other common ones. Maybe later: pay and we supply it.
