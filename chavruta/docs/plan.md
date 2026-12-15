@@ -137,18 +137,17 @@ to test before voice is in the way.
   daf) and credit them. Never copy what the site hides behind its login. Their written
   material waits for their permission.
 
-## Status (2026-12-15): design trial on a separate copy
+## Status: the new design is live (David's yes, 2026-12-15)
 
 **Must know**
-- David asked for word lookup + an Apple-style redesign ("beautiful and simple") of **every screen**,
-  on a local copy, with before/after pictures. **He picks which one he likes; nothing goes live before his yes.**
-- The copy: `~/sss-design`, branch `claude/apple-design-lookup`, cut from 338e383. Don't push it or merge
-  it into `claude/cloudflare-experiment` (that push deploys) until he chooses.
-- Run: preview server `chavruta-design` in `~/VS Code/.claude/launch.json`, port 8771. `worker/.dev.vars`
-  there (git-ignored) holds the real OpenAI key.
-- Pictures: `~/sss-design-shots/shoot.py before|after` (installed Chrome; phone + computer, light + dark)
-  writes to `~/sss-design-shots/{before,after}/`.
-- `~/sss-cloudflare` has uncommitted edits to CLAUDE.md and README.md from another session: leave them.
+- Live since 2026-12-15 on `claude/cloudflare-experiment`: the new look, word notes, the iPad pen, the learner's own
+  API key, the newly set Vilna page. The code before it is 338e383 (to go back: revert to it and push).
+- **New screens still go to David first** as before/after pictures from a separate copy; a push to the live branch needs his yes.
+- The copy: `~/sss-design`, branch `claude/apple-design-lookup` (local only). Preview server `chavruta-design`
+  in `~/VS Code/.claude/launch.json`, port 8771. `worker/.dev.vars` there (git-ignored) holds the real OpenAI key.
+- Pictures: `~/sss-design-shots/`.
+- **Not tried yet:** a real phone or iPad, a real Apple Pencil, a real own key from any company.
+- **Next:** 3 + 12 review questions with scores, then Zichru public audio, then memory stories.
 
 **Order David agreed:** word lookup and design first, "then we see the rest": quiz and scores
 (3 + 12 questions), Zichru shiur audio, a memory story of our own per daf. Own questions are saved, to
@@ -176,11 +175,11 @@ build a question bank; Zichru's questions only with their permission.
   top bar must stay under 64px, is fixed. Not tried on a real phone yet.
 - Tests on this Mac: `llm_web` "every request body" and "Parity" fail on the old code too. `worker.test.mjs` "not another website" fails
   only when `worker/.dev.vars` exists (it sets OPEN); set the file aside and it passes.
-- **Left:** David chooses. If the new look: fold apple.css into app.css, a decisions.md entry, ask for his yes, then go live.
+- Possible tidy-up: fold apple.css into app.css.
 
-## David's review of the 22 pictures (2026-12-15): what to build, all on the trial copy
+## David's review of the 22 pictures (2026-12-15): all built and live
 
-Verdict: **yes to the design, no to the colors.** Nothing goes live until he says so. Page numbers are those of `marked/`.
+Verdict: **yes to the design, no to the colors.** Page numbers are those of `marked/`.
 
 1. **Colors stay as they were** (cream palette of `app.css`): no white cards, no new yellow. One palette for the whole app,
    in every screen and both themes. He may revisit color later; don't push white.
@@ -219,11 +218,11 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 - **David on the second round (2026-12-15):** word note, pen on iPad and the API key page approved; tap-to-zoom on Vilna is fine.
   **Vilna replaced (2026-12-15):** he chose the Daf Yomi Portal's look; built in the trial on our own text (decisions.md, "The Vilna page").
   Checked on 12 varied amudim (no text over text), phone, iPad size, computer, dark. Pictures: `~/sss-design-shots/marked3/`.
-  **Waiting for David:** does he like it, and his yes to go live. Possible later: side notes (Mesorat HaShas, Ein Mishpat) from Sefaria's links.
+  **He said yes to going live the same day.** Possible later: side notes (Mesorat HaShas, Ein Mishpat) from Sefaria's links.
 - **All five changes below are built (2026-12-15)** on the trial branch; the changed pages were sent to David as pictures.
-  Left: his yes to go live; a try on a real iPad with a real Apple Pencil. Then "the rest": 3+12 review questions and
+  Left: a try on a real iPad with a real Apple Pencil. Then "the rest": 3+12 review questions and
   scores, Zichru public audio, memory stories.
-- David saw the 26 marked pages (2026-12-15): yes to all except the list below. **Not yet a yes to go live**: send the changed pages, then ask.
+- David saw the 26 marked pages (2026-12-15): yes to all except the list below.
   1. Word note (page 2): good, but make it look nicer and clearly floating, not disturbing the text.
   2. Pen: **iPad only, never on a phone**. The tools must not cover text: find them a better place.
   3. Vilna page (page 7): "you just zoomed in". Make a real effort to find a better free Vilna edition.

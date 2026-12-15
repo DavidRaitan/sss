@@ -932,9 +932,9 @@ to the mishna the gemara is on, brings its text, and recaps the pages since.
   then it is only a little harder to interrupt.
 - Asked by voice for "speaker mode", it says it tells them apart by itself.
 
-## The design trial (2026-12-15, branch `claude/apple-design-lookup`)
+## The new design (live 2026-12-15)
 
-David on the 22 before/after pictures: yes to the design, no to the whiter colours. Nothing goes live without his yes.
+David on the 22 before/after pictures: yes to the design, no to the whiter colours. His yes to going live: 2026-12-15.
 
 - **One palette, the old cream.** Never pure white; `--ink`/`--paper` everywhere, from the pen to the scan.
 - **A word's meaning is a two-line note by the word**: `recite – קוראים`, then `עברית · שורש קרא`. No dictionary text.
