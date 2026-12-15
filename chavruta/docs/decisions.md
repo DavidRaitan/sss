@@ -952,5 +952,7 @@ David on the 22 before/after pictures: yes to the design, no to the whiter colou
 - **A learner's own API key** stays in their browser and goes straight to the company it belongs to, never through our
   Worker (OpenAI, OpenRouter, Anthropic and Google all allow calls from a page; checked 2026-12-15). Only an OpenAI key
   covers voice and web search; with the others those two stay on the app's key. "Pay and we supply it" is only an idea.
+- David's second look (2026-12-15): cream palette, solid microphone, thin comment lines, cream commentary cards, chat-like transcript,
+  settings, picker, desk and dark mode are approved. Pen writing is for the iPad only. Nothing that floats may cover the text being learned.
 - Own API key (David: "input your API key and other major API keys like OpenRouter"): it is kept only in that browser's
   localStorage and goes straight from the page to its company, never through our Worker. It is checked before it is saved.

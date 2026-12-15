@@ -216,7 +216,14 @@ Verdict: **yes to the design, no to the colors.** Nothing goes live until he say
 - Done: 11, own API keys: `web/lib/own_key.js`, `web/lib/llm.js`, the box `keyBox()` in Settings, `tests/js/own_key.test.mjs`.
   OpenAI's key does everything; OpenRouter, Claude and Gemini only think, hearing, voice and site search stay on the app's key.
   Tried with stand-in answers only: no real key from any of the companies yet.
-- Waiting: David looks at the 26 new marked pictures, then his yes to go live. Paid supply of keys: only an idea of his, not built.
+- David saw the 26 marked pages (2026-12-15): yes to all except the list below. **Not yet a yes to go live**: send the changed pages, then ask.
+  1. Word note (page 2): good, but make it look nicer and clearly floating, not disturbing the text.
+  2. Pen: **iPad only, never on a phone**. The tools must not cover text: find them a better place.
+  3. Vilna page (page 7): "you just zoomed in". Make a real effort to find a better free Vilna edition.
+  4. Key box: the four companies on **one line** on the phone; the example key changes with the company chosen.
+  5. The saved key showed "…fake": that was only the test key. Use a normal-looking one in pictures.
+  Pictures: `~/sss-design-shots/` `shoot.py after` -> `extra.py` -> `marked.py` (rings from `after/boxes.json`); browser suite in the session scratchpad.
+- After that: review questions (3 on today's daf + 12 on earlier ones, with scores), Zichru public audio, memory stories.
 - Unit tests that also fail without this work: "every request body...", "Parity", and now and then "a halacha question..." (live Sefaria).
 - Test scripts in `~/sss-design-shots/`: `scans.py` (five dafim), `pen.py` (a pen through Chrome),
   `extra.py` (dragging the pen strip, the key box), `marked.py` (the pages David gets).
