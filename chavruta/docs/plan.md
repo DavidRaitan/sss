@@ -233,3 +233,17 @@ Verdict: **yes to the design, no to the colors.** Page numbers are those of `mar
 - Unit tests that also fail without this work: "every request body...", "Parity", and now and then "a halacha question..." (live Sefaria).
 - Test scripts in `~/sss-design-shots/`: `scans.py` (five dafim), `pen.py` (a pen through Chrome),
   `extra.py` (dragging the pen strip, the key box), `marked.py` (the pages David gets).
+
+## A modern daf (David asked 2026-12-17: "can you find a modern daf"): found, waiting for his choice
+
+Nothing built or downloaded. Pictures: `~/sss-design-shots/modern/` (`compare.jpg`).
+- **Best look: `github.com/danilevy9-coder/Daf`** (live: daf-indol.vercel.app). Typeset page with the **exact printed line breaks**, one JSON
+  per amud (each line's position, width, text); tight margins, sharp letters. All masechtos but Tamid and Shekalim; Nedarim lacks the Ran; about
+  30 amudim have a line running into its neighbour. No side notes. **The repo has no licence: needs the author's permission.** Its text comes from
+  HebrewBooks (personal, non-commercial use) through talmud.dev. Fonts: Mekorot Vilna (GPL v2), Mekorot Rashi (LPPL).
+- **Allowed now: shas.org's PDFs** (Moznaim printing, clean black on white, with Mesorat HaShas and the other side notes; Shekalim too).
+  `https://www.shas.org/daf-pdf/api/?masechta=arachin&daf=28&amud=a` (`&format=json` gives `pdf_url`), about 110 KB a page, no CORS header, so it would
+  pass through the Worker. Terms: free and non-commercial only; credit HebrewBooks, Moznaim (הוצאת ח. וגשל) and Shas.org; include the
+  HebrewBooks licence paragraph 1. **If the app ever charges money this source must go.** It is a picture: no tapping on words.
+- Also seen: `eladraz/vilna-daf` (code MIT, Sefaria text, our kind of layout), talmud.dev (code MIT, texts not), Iyun (GPL-3). No gain over ours.
+- Proposal: use shas.org's page in place of the old scan now; ask danilevy9-coder for permission for the exact-line page.

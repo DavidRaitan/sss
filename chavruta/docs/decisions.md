@@ -948,7 +948,7 @@ David on the 22 before/after pictures: yes to the design, no to the whiter colou
   - The old scan is one tap away in the footer (`#scan-swap`, `vilnaScan`), cleaned and drawn at twice its size (`lib/clean_scan.js`, `paintScan`).
   - וילנא חי stays: same text, larger and looser, follows the letter size.
   - **Never copy the portal's pages:** its terms (section 8) allow צורת הדף for personal use only, no republishing on other sites. Same for
-    Daf Patuach (personal use licence; David found it "pretty good" but not modern, margins too wide) and shas.org (all rights reserved). Archive.org's scans are no sharper.
+    Daf Patuach (personal use licence; David found it "pretty good" but not modern, margins too wide) (shas.org's PDFs *may* be reused free, non-commercially, with credit: corrected 2026-12-17, see plan.md). Archive.org's scans are no sharper.
 - **A pen writes, a finger scrolls** (`lib/ink.js`), **on an iPad only** (David, 2026-12-15): `onTablet()` = touch screen whose short
   side is 700px or more; on phones and computers there is no pen and no setting. No mode to turn on: the browser says
   "pen" from the first touch, never before it. The tools stand in the bottom bar (never over the text; no dragging any
