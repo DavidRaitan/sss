@@ -244,6 +244,14 @@ Taken to mean Chavruta. Work goes in the trial copy (`~/sss-design`), then befor
 - The Worker cannot trim that JSON: free plan, about 10 ms CPU a request (decisions.md 68). So: show the daf first and let the
   commentaries follow; start the quiet fetching only after the open page is ready, and less of it on a saving or slow connection.
 - The Worker answers only the app's own page (403 otherwise): measure through the page in a browser, or Sefaria directly.
+- **Built in the trial copy 2026-12-28, not live:** `/api/daf?first=1` answers with the text alone (`partial: true`, never kept) if the
+  commentaries are not here 350 ms after it; `fillIn()` in app.js then draws the whole page without moving the reader. Text and
+  links are asked for together. `api.morning()` waits for the first page (`settled()`); on data saving or 2G only the next amud is
+  fetched ahead. index.html preloads all the modules (`tests/js/light.test.mjs` keeps the list equal to the import graph).
+  Unit tests: only the two old failures ("every request body", "Parity"). Next: browser suite, before/after numbers
+  (`weigh.py`, scratchpad), then ask David before live.
+- Scaling limits to tell David: the record (`/x/events`, D1) has no user in it, so everybody with the link shares one history; and
+  everybody uses his OpenAI key. Fine for him alone, not for many people.
 - Still waiting for David's word: the modern daf page ("daf") or the review questions ("quiz") first.
 
 ## A modern daf (David asked 2026-12-17: "can you find a modern daf"): found, waiting for his choice

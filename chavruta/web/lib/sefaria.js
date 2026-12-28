@@ -258,10 +258,16 @@ export function opening_words(name, html, body) {
 const weight_of = (name) => (Object.hasOwn(WHO, name) ? WHO[name] : {}).weight ?? 20;
 
 
-/** Everything retrieved about one amud, ready to learn from. */
-export async function build(ref) {
+/** Everything retrieved about one amud, ready to learn from.
+ *
+ * The text is a few KB and the commentaries can be half a megabyte, so the two
+ * are asked for together, and `early` is handed the page with its text alone
+ * (partial: true) as soon as that is here. A partial page is only to look at
+ * meanwhile: it is never kept. */
+export async function build(ref, { early = null } = {}) {
+  const linked = fetch_links(ref);
+  linked.catch(() => {});                // awaited below; if the text fails first, that is the error to tell
   const [source, english, meta] = await fetch_daf(ref);
-  const links = await fetch_links(ref);
   const masechta = rsplit(ref, " ", 1)[0];
 
   const segments = [];
@@ -283,8 +289,11 @@ export async function build(ref) {
     });
   });
   const by_n = new Map(segments.map((s) => [s.n, s]));
+  if (early) {
+    early({ ...structuredClone(pack_of(ref, meta, segments)), "partial": true });
+  }
 
-  for (const link of links) {
+  for (const link of await linked) {
     const lines = anchors(link, ref).filter((n) => by_n.has(n));
     if (!lines.length) {
       continue;
@@ -344,6 +353,11 @@ export async function build(ref) {
     }
   }
 
+  return pack_of(ref, meta, segments);
+}
+
+
+function pack_of(ref, meta, segments) {
   // Python sorts a set here, so commentators of equal weight come in whatever
   // order the set iterates (it varies run to run); here, first seen first.
   const present = sorted([...new Set(segments.flatMap((s) => Object.keys(s.commentaries)))],

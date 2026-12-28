@@ -116,7 +116,7 @@ export async function load_pack(ref, { rebuild = false } = {}) {
   const work = (async () => {
     let data;
     try {
-      data = await sefaria.build(ref);
+      data = await sefaria.build(ref, { early: (text) => textOf(ref).ok(text) });
     } catch (exc) {
       if (exc instanceof sefaria.SefariaError) {
         if (stale !== null) return stale;
@@ -130,7 +130,41 @@ export async function load_pack(ref, { rebuild = false } = {}) {
     return new Pack(data);
   })();
   BUILDING.set(ref, work);
-  try { return await work; } finally { BUILDING.delete(ref); }
+  try { return await work; } finally { BUILDING.delete(ref); TEXTS.delete(ref); }
+}
+
+// The text of an amud still being built, for whoever would rather read it now
+// than wait for its commentaries: ref -> {soon: a promise of it, ok}.
+const TEXTS = new Map();
+function textOf(ref) {
+  if (!TEXTS.has(ref)) {
+    let ok;
+    const soon = new Promise((done) => { ok = done; });
+    TEXTS.set(ref, { soon, ok });
+  }
+  return TEXTS.get(ref);
+}
+
+/** The whole page, or -- if its commentaries are slow -- its text alone (partial: true).
+ * They get a moment first, so a fast connection never draws the page twice. */
+const A_MOMENT = 350;
+async function text_first(ref) {
+  const whole = load_pack(ref).then((pack) => pack.data);
+  whole.catch(() => {});                 // the page asks again for the whole one, and hears of it then
+  const text = textOf(ref).soon.then((data) => new Promise((ok) => setTimeout(() => ok(data), A_MOMENT)));
+  return Promise.race([whole, text]);
+}
+
+// The quiet work (tomorrow's daf, the next page) waits until the page asked for is here.
+let opened;
+const OPENED = new Promise((ok) => { opened = ok; });
+/** Once a page is open, or after a while if none was. */
+export const settled = (ms = 15000) => Promise.race([OPENED, new Promise((ok) => setTimeout(ok, ms))]);
+
+/** A learner who asked the phone to save data, or is on a very slow line. */
+function thrifty() {
+  const line = (typeof navigator !== "undefined" && navigator.connection) || {};
+  return !!line.saveData || /2g/.test(line.effectiveType || "");
 }
 
 /** Whether this amud is built and kept here (turning must never wait on the network). */
@@ -140,6 +174,7 @@ export async function have_pack(ref) {
 
 /** Build the neighbours quietly, so the next turn of the page is instant. */
 export function prefetch(...refs) {
+  if (thrifty()) refs = refs.slice(0, 1);      // the next page only
   (async () => {
     for (const ref of refs) {
       if (ref && allowed(ref) && !(await have_pack(ref))) {
@@ -419,11 +454,16 @@ async function get(url, arg) {
     if (!allowed(ref)) return fail(path, 400, "not_available");
     let pack;
     try {
+      if (arg("first") && !arg("rebuild")) {
+        const data = await text_first(ref);
+        if (data.partial) return json(data);
+      }
       pack = await load_pack(ref, { rebuild: !!arg("rebuild") });
     } catch (exc) {
       if (exc instanceof sefaria.SefariaError) return fail(path, 502, "sefaria_unreachable", exc);
       return fail(path, 500, "pack_failed", exc);
     }
+    opened();
     prefetch(pack.data["next"], pack.data["prev"]);
     return json(pack.data);
   }

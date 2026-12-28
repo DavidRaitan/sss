@@ -53,6 +53,6 @@ const app = document.createElement("script");
 app.src = "app.js";
 document.body.append(app);
 if (api) {
-  api.morning().catch(() => {});
+  api.settled().then(() => api.morning()).catch(() => {});      // never in the way of the page being opened
   setInterval(() => api.morning().catch(() => {}), 30 * 60 * 1000);
 }

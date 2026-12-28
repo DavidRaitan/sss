@@ -315,7 +315,8 @@ async function turnTo(ref, line) {
   $("page").hidden = true; $("linear").hidden = true; $("vilna").hidden = true;
   $("runner").textContent = runnerText(ref);
   try {
-    const r = await api("/api/daf?ref=" + encodeURIComponent(ref));
+    // Its text first: a few KB. The commentaries, far heavier, may follow.
+    const r = await api("/api/daf?first=1&ref=" + encodeURIComponent(ref));
     const data = await r.json();
     if (token !== opening) return;               // the reader already turned again
     if (!r.ok) return pageError(ref, data.error);
@@ -324,9 +325,27 @@ async function turnTo(ref, line) {
     remember("pos." + data.masechta, ref);
     render();
     selectLine(line || 1, { scroll: line > 1 ? "line" : "top" });   // back where you were
+    if (data.partial) await fillIn(ref, token);
   } catch (e) {
     if (token === opening) pageError(ref, "network");
   }
+}
+
+// The commentaries have come: the same page, whole, without moving the reader.
+async function fillIn(ref, token) {
+  const r = await api("/api/daf?ref=" + encodeURIComponent(ref));
+  const data = await r.json();
+  if (token !== opening) return;
+  if (!r.ok) return pageError(ref, data.error);  // said above the text, which stays
+  const main = S.settings.view === "daf" ? $("col-gemara") : onVilna() ? $("vilna") : $("linear");
+  const at = main.scrollTop;
+  S.pack = data;
+  render();
+  if (onVilna()) await drawn;
+  if (token !== opening) return;
+  selectLine(S.line, { scroll: "side" });
+  main.scrollTop = at;
+  if (S.panel === "sources") openSources(S.line);
 }
 
 function pageError(ref, code) {
@@ -347,6 +366,7 @@ function runnerText(ref) {
 
 // Both Vilna views live in #vilna: the scan (vilna), and the page rebuilt from its text (live).
 const onVilna = (view = S.settings.view) => view === "vilna" || view === "live";
+let drawn = null;                                       // the Vilna page is laid out in its own time: when it is done
 function render() {
   const view = S.settings.view;
   $("v-daf").setAttribute("aria-pressed", String(view === "daf"));
@@ -362,7 +382,7 @@ function render() {
   if (onVilna(view)) {
     $("linear").replaceChildren(); $("linear").hidden = true;
     $("gtext").replaceChildren(); $("col-inner").replaceChildren(); $("col-outer").replaceChildren();
-    $("page").hidden = true; renderVilna();
+    $("page").hidden = true; drawn = renderVilna();
   } else if (view === "daf") {
     $("linear").replaceChildren(); $("linear").hidden = true; renderDaf();
   } else {
@@ -372,6 +392,7 @@ function render() {
   applyToggles();
   markRead(null);
   drawNotes();
+  if (S.pack.partial) return;            // the desk is for commentaries: once they are here
   if (DESK.page === undefined) {         // the first page: the ★ layout, if there is one
     const auto = layouts().find((l) => l.auto);
     if (auto) applyLayout(auto);
