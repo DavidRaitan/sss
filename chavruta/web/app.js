@@ -3827,7 +3827,7 @@ function shareBoxes() {
   b.onclick = () => handOut({ title: "חברותא לגמרא", url: location.origin + "/" }, b, "הקישור הועתק");
   box.append(el("div", "lbl", "לשתף עם חברים"), b,
     el("div", "help", "לכל אחד היסטוריה משלו: אף אחד לא רואה מה למדת. למי שאין מפתח משלו יש מספר שאלות ביום."));
-  const mine = el("div", "set mine"); mine.hidden = true;
+  const mine = el("div", "set my-devices"); mine.hidden = true;
   import("./lib/me.js").then(async (M) => {
     const code = await M.me();
     if (!code) return;                                   // no Worker here: one learner, one device
