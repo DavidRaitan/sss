@@ -234,7 +234,19 @@ Verdict: **yes to the design, no to the colors.** Page numbers are those of `mar
 - Test scripts in `~/sss-design-shots/`: `scans.py` (five dafim), `pen.py` (a pen through Chrome),
   `extra.py` (dragging the pen strip, the key box), `marked.py` (the pages David gets).
 
-## Lightweight (David asked 2026-12-28, by voice: "make sure this works and it's lightweight ... as lightweight as there is ... and it scales"): built, waiting for his yes
+## iPad, iPhone and sharing (David, 2026-12-28, by voice: "Everything you think will improve it to read an iPad, to read an iPhone, to share it around to users, just push everything live. You're completely in charge."): in work
+
+He need not be asked again before this work goes live; run every test first. Not covered: spending his money, messaging people, making Kutzer or Zichru material public.
+- **Found:** a new visitor sees David's own "last time you learned" line, since the record (D1 `events`, 12 rows on 2026-12-28) has no person in it; and every visitor
+  spends David's OpenAI key with no ceiling. iPhone lying down shows only four lines of the daf. Many buttons are under 44 px to the touch.
+- **People, without accounts:** the Worker's `/x/me` gives each browser a random id in an HttpOnly cookie (`me`); `events.who` holds it; each person reads only their
+  own rows. A cookie, not a header, because `/x/voice` is fetched by an `<audio>`. The id is also the personal code: `/#me=CODE`, or pasted in settings, joins another
+  device (an iPhone home-screen app keeps its own cookies, so it needs the paste).
+- **Ceiling:** guests get a number of AI calls a day each, and all guests together a total (table `used`); the owner (table `people`, owner=1) has none; a learner's own key has none.
+- **D1 order:** export a backup, add the column and tables (additive), then deploy the Worker. The 12 old rows go to the owner's id. Never commit or print that id.
+- **Also:** a share button (settings), link preview tags, bigger touch areas, less furniture on an iPhone lying down.
+
+## Lightweight (David asked 2026-12-28, by voice: "make sure this works and it's lightweight ... as lightweight as there is ... and it scales"): **live 2026-12-28 (fc840f6)**
 
 Taken to mean Chavruta. Work goes in the trial copy (`~/sss-design`), then before/after numbers to David, then ask before live.
 - Measured on the live site (e15afd6), phone size, slow network (200 KB/s, 150 ms) and 4x slower CPU: 57 requests, 1,379 KB in
@@ -252,7 +264,7 @@ Taken to mean Chavruta. Work goes in the trial copy (`~/sss-design`), then befor
 - **Checked 2026-12-28 on the final code:** simulated slow phone, 3 runs each: daf readable after 8.9 / 9.3 / 9.4 s before, 5.8 / 3.2 / 3.2 s now;
   355 KB instead of about 1,300 KB before it can be read. The commentaries still download afterwards. Browser suite 177 of 177; unit tests: only
   the two old failures. **The suite that fits the present design is `~/sss-design-shots/e2e-sss-design.py`**; `tests/e2e.py` in the repo still expects
-  the scan first and stops there. Not checked: a real phone or iPad. **Waiting for David's yes to go live.**
+  the scan first and stops there. Not checked: a real phone or iPad. Live since 2026-12-28; checked at seven phone and iPad sizes, no errors.
 - Scaling limits to tell David: the record (`/x/events`, D1) has no user in it, so everybody with the link shares one history; and
   everybody uses his OpenAI key. Fine for him alone, not for many people.
 - Still waiting for David's word: the modern daf page ("daf") or the review questions ("quiz") first.
