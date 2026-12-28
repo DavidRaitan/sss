@@ -22,6 +22,7 @@ case "${1:-}" in
     cd worker
     npm install --silent
     npx wrangler whoami >/dev/null 2>&1 || npx wrangler login
+    npx wrangler d1 execute chavruta --remote --command "ALTER TABLE events ADD COLUMN who TEXT" >/dev/null 2>&1 || true   # older databases
     npx wrangler d1 execute chavruta --remote --file schema.sql >/dev/null
     # The Worker must exist before it can hold its key: deployed first, then the key (it takes effect at once).
     # The key from this folder's .env, or the original folder's (a second copy of the repo has none of its own).
@@ -45,6 +46,7 @@ case "${1:-}" in
       cd worker
       npm install --silent
       printf 'OPENAI_API_KEY=%s\nOPEN=1\n' "$(cd .. && key_from_env)" > .dev.vars
+      npx wrangler d1 execute chavruta --local --command "ALTER TABLE events ADD COLUMN who TEXT" >/dev/null 2>&1 || true   # older databases
       npx wrangler d1 execute chavruta --local --file schema.sql >/dev/null
       (sleep 4 && command -v open >/dev/null 2>&1 && open "http://localhost:8765/") &
       exec npx wrangler dev --port 8765 --ip 127.0.0.1

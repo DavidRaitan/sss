@@ -246,6 +246,17 @@ He need not be asked again before this work goes live; run every test first. Not
 - **D1 order:** export a backup, add the column and tables (additive), then deploy the Worker. The 12 old rows go to the owner's id. Never commit or print that id.
 - **Also:** a share button (settings), link preview tags, bigger touch areas, less furniture on an iPhone lying down.
 
+**Status 2026-12-28 evening: built and committed in the trial copy, NOT live yet.** Code: `web/lib/me.js`, `/x/me` + `ceiling()` + `events()` in the Worker
+(limits `GUEST_DAY` 120, `GUESTS_DAY` 600), `shareBoxes()` in app.js, end of `apple.css`, `share.png`, `worker/schema.sql`, `run.sh`. Unit tests pass (only the two old failures).
+Still to do, in this order:
+1. Browser suite `~/sss-design-shots/e2e-sss-design.py`; pictures with scratchpad `shots.py <url> <tag>` (iPhone lying down, settings boxes, close button, tabs) and look at them.
+2. Remote D1 (in `worker/`): `npx wrangler d1 export chavruta --remote --output <file outside the repo>`; ALTER TABLE events ADD COLUMN who TEXT; `--file schema.sql`;
+   make a random owner id, insert it in `people` (owner=1), set `who` on the 12 old rows (who IS NULL). Keep the id only in a private file for David
+   (`~/VS Code/chavruta-personal-link.txt`, the link `https://chavruta.workpages.workers.dev/#me=ID`), never in git, docs or chat.
+3. Push to `claude/cloudflare-experiment`, wait for the build, check live: a new browser sees no "last time" line, `/x/me` sets a cookie, share.png opens.
+4. Tell David: open the personal link once on each of his devices (home-screen app: paste it in settings), else his history looks empty and he counts as a guest;
+   the limits are my choice and can change; an OpenAI spending limit in his account is still the real ceiling. Not checked on a real iPhone or iPad.
+
 ## Lightweight (David asked 2026-12-28, by voice: "make sure this works and it's lightweight ... as lightweight as there is ... and it scales"): **live 2026-12-28 (fc840f6)**
 
 Taken to mean Chavruta. Work goes in the trial copy (`~/sss-design`), then before/after numbers to David, then ask before live.

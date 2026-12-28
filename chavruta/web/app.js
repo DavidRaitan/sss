@@ -1949,6 +1949,7 @@ function failed(err, stage, since) {
 
 function explain(err) {
   const code = (err && (err.code || err.message)) || "";
+  if (/daily_limit/.test(code)) return "נגמרו השאלות החינמיות להיום. מחר יש חדשות, ואפשר גם להוסיף מפתח משלך בהגדרות.";
   if (/OPENAI_API_KEY|api key|401/i.test(code)) return S.health && S.health.own ? "המפתח שלך ל-" + S.health.own + " לא עובד. אפשר להחליף אותו בהגדרות." : "המפתח ל-OpenAI לא עובד.";
   if (/sefaria/.test(code)) return "לא הצלחתי להגיע לספרייה.";
   if (/model/.test(code)) return "המודל לא ענה. נסה שוב בעוד רגע.";
@@ -3811,6 +3812,46 @@ function keyBox() {
   });
   return box;
 }
+// Sharing the app; and, apart from it, the learner's own other devices (lib/me.js).
+async function handOut(data, b, done) {
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share(data); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const was = b.textContent;
+  try { await navigator.clipboard.writeText(data.url); b.textContent = done; }
+  catch (e) { prompt("הקישור:", data.url); return; }
+  setTimeout(() => { b.textContent = was; }, 1800);
+}
+function shareBoxes() {
+  const box = el("div", "set share"), b = el("button", "btn", "לשתף את חברותא");
+  b.onclick = () => handOut({ title: "חברותא לגמרא", url: location.origin + "/" }, b, "הקישור הועתק");
+  box.append(el("div", "lbl", "לשתף עם חברים"), b,
+    el("div", "help", "לכל אחד היסטוריה משלו: אף אחד לא רואה מה למדת. למי שאין מפתח משלו יש מספר שאלות ביום."));
+  const mine = el("div", "set mine"); mine.hidden = true;
+  import("./lib/me.js").then(async (M) => {
+    const code = await M.me();
+    if (!code) return;                                   // no Worker here: one learner, one device
+    mine.hidden = false;
+    const link = el("button", "btn", "הקישור האישי שלי"), acts = el("div", "key-acts"), say = el("div", "key-say");
+    link.onclick = () => handOut({ url: M.linkOf(code) }, link, "הועתק. רק בשבילך");
+    const paste = el("input"), join = el("button", "btn", "לחבר");
+    paste.type = "text"; paste.dir = "ltr"; paste.autocomplete = "off"; paste.spellcheck = false;
+    paste.placeholder = "…#me="; paste.setAttribute("aria-label", "קישור אישי ממכשיר אחר");
+    join.onclick = async () => {
+      const c = M.codeIn(paste.value);
+      if (!c) { say.className = "key-say bad"; say.textContent = "זה לא נראה כמו קישור אישי. כדאי להעתיק אותו שוב."; return; }
+      join.disabled = true;
+      if (await M.join(c)) { location.reload(); return; }
+      join.disabled = false; say.className = "key-say bad"; say.textContent = "לא הצלחתי לחבר. נסה שוב בעוד רגע.";
+    };
+    acts.append(link);
+    const row = el("div", "join"); row.append(paste, join);
+    mine.append(el("div", "lbl", "המכשירים שלי"), acts,
+      el("div", "help", "פותחים את הקישור האישי במכשיר אחר שלך, וההיסטוריה אחת. באפליקציה שעל מסך הבית מדביקים אותו כאן. לא שולחים אותו לאחרים: מי שיש לו אותו רואה מה למדת."),
+      row, say);
+  });
+  return [box, mine];
+}
 function openSettings() {
   const choice = (key, label, options, help) => {
     const box = el("div", "set");
@@ -3876,7 +3917,7 @@ function openSettings() {
         "לחיצה משמיעה דוגמה."),
       choice("hearing", "זיהוי דיבור", [["api", "מדויק, עברית ואנגלית יחד"], ["browser", "הדפדפן (חינם, שפה אחת)"]]),
     );
-    panel.append(keyBox());
+    panel.append(keyBox(), ...shareBoxes());
     const k = el("div", "set"); k.append(el("div", "lbl", "מקשים"));
     const keys = el("div", "kbd");
     keys.innerHTML = "<kbd>רווח</kbd> מיקרופון · <kbd>←</kbd> <kbd>→</kbd> עמוד הבא / הקודם · " +

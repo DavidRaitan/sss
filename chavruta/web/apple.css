@@ -240,7 +240,7 @@ body.writing main { cursor: crosshair; user-select: none; -webkit-user-select: n
 @media (prefers-reduced-motion: reduce) { .ink-bar { animation: none; } }
 
 /* ---- the learner's own key, in settings */
-.keybox input { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border: 0; border-radius: 11px; font: 15px/1.4 ui-monospace, Menlo, monospace;
+.keybox input { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border: 0; border-radius: 11px; font: 16px/1.4 ui-monospace, Menlo, monospace;
   background: var(--fill); color: var(--ink); text-align: left; }
 .keybox input[hidden] { display: none; }
 .keybox input::placeholder { color: var(--faint); }
@@ -270,3 +270,24 @@ body.writing main { cursor: crosshair; user-select: none; -webkit-user-select: n
 .scan-foot button { font: inherit; color: var(--dim); background: none; border: 0; padding: 10px 6px; margin: -10px 0; cursor: pointer; margin-inline-start: auto; }
 .scan-foot button:active { opacity: .55; }
 .scan-foot a, .scan-foot button { white-space: nowrap; }
+
+/* ---- sharing, and the learner's own devices ---- */
+.set.mine[hidden] { display: none; }
+.join { display: flex; gap: 8px; margin-top: 12px; }
+.join input { flex: 1; min-width: 0; padding: 10px 12px; border: 0; border-radius: 11px; font: 16px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); }
+.mine .key-say:empty { display: none; }
+
+/* ---- a finger's reach: at least 44px to the touch, whatever is drawn ---- */
+@media (pointer: coarse) {
+  #am-a, #am-b, #m-am-a, #m-am-b, #today, #open-settings, #close-panel, .news-x, .chip, .ex-bar .btn,
+  .tab, .seg2.hide-narrow .btn { position: relative; }
+  #am-a::after, #am-b::after, #m-am-a::after, #m-am-b::after, #today::after, .chip:not(.inline)::after, .ex-bar .btn::after,
+  .tab::after, .seg2.hide-narrow .btn::after { content: ""; position: absolute; inset: -6px 0; }
+  #open-settings::after, #close-panel::after, .news-x::after { content: ""; position: absolute; inset: -7px; }
+}
+
+/* ---- an iPhone lying down: the daf first. The greeting and the idle line wait for the upright screen ---- */
+@media (max-height: 500px) and (pointer: coarse) {
+  body:not(.talk-sized) .talk:has(#reply.hint) { display: none; }
+  .bar:has(#mic[data-state="idle"]) .state { display: none; }
+}

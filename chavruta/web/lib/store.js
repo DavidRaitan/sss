@@ -9,6 +9,8 @@
 //
 // Both are async. Tests use the in-memory stand-ins (useMemory()).
 
+import { me } from "./me.js";
+
 const memoryKV = () => {
   const m = new Map();
   return {
@@ -83,6 +85,7 @@ function workerLog(base = "/x/events") {
   return {
     async add(kind, fields = {}) {
       const row = Object.assign({}, fields, { kind, at: fields.at || stamp() });
+      await me();                    // the cookie that says whose this is
       try {
         await fetch(base, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row) });
       } catch (e) {
@@ -101,6 +104,7 @@ function workerLog(base = "/x/events") {
       if (kinds) q.set("kinds", kinds.join(","));
       if (since) q.set("since", since);
       if (fields) q.set("fields", fields.join(","));
+      await me();
       try {
         const r = await fetch(base + "?" + q);
         if (!r.ok) return [];

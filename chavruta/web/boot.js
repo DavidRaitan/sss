@@ -49,6 +49,13 @@ if (python) {
   api = await import("./lib/api.js");
   window.API = api;
 }
+// A personal link, opened: this device joins the one it came from -- only if the learner says so,
+// for a link sent by someone else would put this learner's words in that person's record.
+if (api && location.hash.startsWith("#me=")) {
+  const { codeIn, join } = await import("./lib/me.js"), code = codeIn(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  if (code && confirm("לחבר את המכשיר הזה להיסטוריית הלימוד שלך?\nרק אם הקישור הוא שלך, ממכשיר אחר שלך.")) await join(code);
+}
 const app = document.createElement("script");
 app.src = "app.js";
 document.body.append(app);

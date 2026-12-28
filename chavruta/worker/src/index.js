@@ -6,6 +6,7 @@
 //   /x/sefaria/...     Sefaria's API, kept at the edge for a day
 //   /x/fetch?url=      any other page the partner reads (Wikisource, Hebcal, the study sites)
 //   /x/events          the record of every sitting and the learner's notes (D1)
+//   /x/me              who this browser is (a random id in a cookie), and joining it to another device
 //   /x/who             whether the key is set
 //   /x/version         which deployment this is, so the page can say it was updated
 //
@@ -31,6 +32,7 @@ export default {
       if (url.pathname.startsWith("/x/sefaria/")) return sefaria(request, env, ctx, url);
       if (url.pathname === "/x/fetch") return page(request, ctx, url);
       if (url.pathname === "/x/events") return events(request, env, url);
+      if (url.pathname === "/x/me") return me(request, url);
       return json({ error: "not_found" }, 404);
     } catch (err) {
       return json({ error: "worker: " + (err && err.message || err) }, 502);
@@ -59,12 +61,60 @@ function fromThePage(request, env, url) {
   try { return !!from && new URL(from).host === url.host; } catch (e) { return false; }
 }
 
+// -- people, without accounts ----------------------------------------------------------
+// Each browser gets a random id, in a cookie only the Worker reads. It keeps one
+// learner's record apart from another's, and it is the learner's personal code:
+// given to a second device (/x/me, POST), both are the same person. A cookie and
+// not a header, because an <audio> asks for /x/voice by itself.
+
+const CODE = /^[a-f0-9]{32}$/;
+function whoIs(request) {
+  const m = /(?:^|;\s*)me=([a-f0-9]{32})(?:;|$)/.exec(request.headers.get("Cookie") || "");
+  return m ? m[1] : null;
+}
+async function me(request, url) {
+  let id = whoIs(request);
+  if (request.method === "POST") {
+    const code = String(((await request.json().catch(() => null)) || {}).code || "").trim().toLowerCase();
+    if (!CODE.test(code)) return json({ error: "bad_code" }, 400);
+    id = code;
+  } else if (!id) {
+    id = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  const r = json({ code: id });
+  r.headers.set("Cache-Control", "no-store");
+  r.headers.append("Set-Cookie", "me=" + id + "; Path=/x/; Max-Age=34560000; HttpOnly; SameSite=Lax" +
+    (url.protocol === "https:" ? "; Secure" : ""));
+  return r;
+}
+
+// The app's key is the owner's money: a guest has so many calls a day, and all
+// guests together so many. The owner (people.owner) has no ceiling, and a learner
+// with a key of their own never comes through here. If the count cannot be kept,
+// nothing is spent. 402, not 429: the page would try a 429 again.
+async function ceiling(request, env) {
+  if (env.OPEN === "1") return null;
+  const who = whoIs(request) || "none", day = new Date().toISOString().slice(0, 10);
+  const full = () => json({ error: { message: "daily_limit", code: "daily_limit" } }, 402);
+  try {
+    if (await env.DB.prepare("SELECT 1 AS yes FROM people WHERE id = ? AND owner = 1").bind(who).first()) return null;
+    const count = async (key) => (await env.DB.prepare(
+      "INSERT INTO used (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 RETURNING n")
+      .bind(day, key).first()).n;
+    if (await count(who) > +(env.GUEST_DAY || 120)) return full();
+    if (await count("*") > +(env.GUESTS_DAY || 600)) return full();
+    return null;
+  } catch (e) { return full(); }
+}
+
 // -- the model ------------------------------------------------------------------------
 
 async function openai(request, env, url) {
   const path = url.pathname.slice("/x/openai/v1/".length);
   if (!OPENAI_PATHS.test(path)) return json({ error: "not_allowed" }, 403);
   if (!env.OPENAI_API_KEY) return json({ error: { message: "OPENAI_API_KEY is not set on the Worker" } }, 500);
+  const stop = await ceiling(request, env);
+  if (stop) return stop;
   const headers = { Authorization: "Bearer " + env.OPENAI_API_KEY };
   const type = request.headers.get("Content-Type");
   if (type) headers["Content-Type"] = type;
@@ -81,6 +131,8 @@ async function voice(request, env, ctx, url) {
   if (kept) return kept;
   const q = url.searchParams, input = q.get("input") || "";
   if (!input.trim() || input.length > 4000) return json({ error: "nothing_to_say" }, 400);
+  const stop = await ceiling(request, env);
+  if (stop) return stop;
   const body = { model: q.get("model"), voice: q.get("voice"), input, response_format: q.get("format") || "mp3" };
   if (q.get("instructions")) body.instructions = q.get("instructions");
   const r = await fetch(base(env.OPENAI_BASE, "https://api.openai.com") + "/v1/audio/speech", {
@@ -135,16 +187,19 @@ function base(value, fallback) { return (value || fallback).replace(/\/+$/, "");
 
 async function events(request, env, url) {
   if (!env.DB) return json({ error: "no_database" }, 500);
+  const who = whoIs(request), all = env.OPEN === "1";        // on the Mac there is one learner
   if (request.method === "POST") {
     const row = await request.json();
     if (!row || typeof row.kind !== "string" || typeof row.at !== "string") return json({ error: "bad_row" }, 400);
     const body = JSON.stringify(row);
     if (body.length > 200000) return json({ error: "too_big" }, 413);
-    await env.DB.prepare("INSERT INTO events (at, kind, ref, body) VALUES (?, ?, ?, ?)")
-      .bind(row.at, row.kind, typeof row.ref === "string" ? row.ref : null, body).run();
+    await env.DB.prepare("INSERT INTO events (at, kind, ref, body, who) VALUES (?, ?, ?, ?, ?)")
+      .bind(row.at, row.kind, typeof row.ref === "string" ? row.ref : null, body, who).run();
     return json({ ok: true });
   }
+  if (!all && !who) return json({ rows: [] });
   const q = url.searchParams, where = [], args = [];
+  if (!all) { where.push("who = ?"); args.push(who); }     // each learner reads only their own
   const kinds = (q.get("kinds") || "").split(",").filter(Boolean);
   if (kinds.length) { where.push("kind IN (" + kinds.map(() => "?").join(",") + ")"); args.push(...kinds); }
   if (q.get("since")) { where.push("at >= ?"); args.push(q.get("since")); }
