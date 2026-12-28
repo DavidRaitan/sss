@@ -234,6 +234,18 @@ Verdict: **yes to the design, no to the colors.** Page numbers are those of `mar
 - Test scripts in `~/sss-design-shots/`: `scans.py` (five dafim), `pen.py` (a pen through Chrome),
   `extra.py` (dragging the pen strip, the key box), `marked.py` (the pages David gets).
 
+## Lightweight (David asked 2026-12-28, by voice: "make sure this works and it's lightweight ... as lightweight as there is ... and it scales"): in work
+
+Taken to mean Chavruta. Work goes in the trial copy (`~/sss-design`), then before/after numbers to David, then ask before live.
+- Measured on the live site (e15afd6), phone size, slow network (200 KB/s, 150 ms) and 4x slower CPU: 57 requests, 1,379 KB in
+  the first 12 s. The app's own files are about 300 KB; first paint 1.1 s, but the largest paint (the daf) only at 11.5 s.
+- What is heavy: Sefaria's `links/<amud>?with_text=1` (532 KB compressed for Berakhot 2a). `sefaria.build()` waits for it before
+  the daf shows, and uses only commentary text; and `api.morning()` fetches four more amudim (today and tomorrow) at the same time.
+- The Worker cannot trim that JSON: free plan, about 10 ms CPU a request (decisions.md 68). So: show the daf first and let the
+  commentaries follow; start the quiet fetching only after the open page is ready, and less of it on a saving or slow connection.
+- The Worker answers only the app's own page (403 otherwise): measure through the page in a browser, or Sefaria directly.
+- Still waiting for David's word: the modern daf page ("daf") or the review questions ("quiz") first.
+
 ## A modern daf (David asked 2026-12-17: "can you find a modern daf"): found, waiting for his choice
 
 Nothing built or downloaded. Pictures: `~/sss-design-shots/modern/` (`compare.jpg`).
