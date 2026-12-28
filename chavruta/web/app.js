@@ -338,13 +338,24 @@ async function fillIn(ref, token) {
   if (token !== opening) return;
   if (!r.ok) return pageError(ref, data.error);  // said above the text, which stays
   const main = S.settings.view === "daf" ? $("col-gemara") : onVilna() ? $("vilna") : $("linear");
-  const at = main.scrollTop;
+  // The line being read stays under the eye: what comes in above it (Steinsaltz's words) would push it down.
+  const top = main.getBoundingClientRect().top, at = main.scrollTop;
+  const read = at > 0 && [...main.querySelectorAll("[data-n]")].find((x) => x.getBoundingClientRect().bottom > top + 1);
+  const n = read && read.dataset.n, was = read && read.getBoundingClientRect().top;
   S.pack = data;
   render();
   if (onVilna()) await drawn;
   if (token !== opening) return;
   selectLine(S.line, { scroll: "side" });
-  main.scrollTop = at;
+  main.scrollTo({ top: at, behavior: "instant" });
+  const keep = () => {
+    const now = n && main.querySelector('[data-n="' + n + '"]');
+    if (now) main.scrollBy({ top: now.getBoundingClientRect().top - was, behavior: "instant" });
+    return main.scrollTop;
+  };
+  const kept = keep();
+  // Letters not seen before (the bold) load now and can wrap a line anew: once more, unless the reader moved on.
+  document.fonts.ready.then(() => { if (token === opening && Math.abs(main.scrollTop - kept) < 1) keep(); });
   if (S.panel === "sources") openSources(S.line);
 }
 
@@ -900,7 +911,7 @@ function fillColumn(col, names) {
       }
     }
   }
-  if (!any) col.append(el("div", "empty", "אין כאן"));
+  if (!any) col.append(el("div", "empty", S.pack.partial ? "נטען…" : "אין כאן"));   // on its way, or truly none
 }
 
 // The Steinsaltz view, as Sefaria shows him (and as learners know him): one

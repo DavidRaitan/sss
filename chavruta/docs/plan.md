@@ -234,7 +234,7 @@ Verdict: **yes to the design, no to the colors.** Page numbers are those of `mar
 - Test scripts in `~/sss-design-shots/`: `scans.py` (five dafim), `pen.py` (a pen through Chrome),
   `extra.py` (dragging the pen strip, the key box), `marked.py` (the pages David gets).
 
-## Lightweight (David asked 2026-12-28, by voice: "make sure this works and it's lightweight ... as lightweight as there is ... and it scales"): in work
+## Lightweight (David asked 2026-12-28, by voice: "make sure this works and it's lightweight ... as lightweight as there is ... and it scales"): built, waiting for his yes
 
 Taken to mean Chavruta. Work goes in the trial copy (`~/sss-design`), then before/after numbers to David, then ask before live.
 - Measured on the live site (e15afd6), phone size, slow network (200 KB/s, 150 ms) and 4x slower CPU: 57 requests, 1,379 KB in
@@ -248,8 +248,11 @@ Taken to mean Chavruta. Work goes in the trial copy (`~/sss-design`), then befor
   commentaries are not here 350 ms after it; `fillIn()` in app.js then draws the whole page without moving the reader. Text and
   links are asked for together. `api.morning()` waits for the first page (`settled()`); on data saving or 2G only the next amud is
   fetched ahead. index.html preloads all the modules (`tests/js/light.test.mjs` keeps the list equal to the import graph).
-  Unit tests: only the two old failures ("every request body", "Parity"). Next: browser suite, before/after numbers
-  (`weigh.py`, scratchpad), then ask David before live.
+  While they load the side columns say "נטען…"; the line being read stays in place in all views (checked scrolled down, 5a).
+- **Checked 2026-12-28 on the final code:** simulated slow phone, 3 runs each: daf readable after 8.9 / 9.3 / 9.4 s before, 5.8 / 3.2 / 3.2 s now;
+  355 KB instead of about 1,300 KB before it can be read. The commentaries still download afterwards. Browser suite 177 of 177; unit tests: only
+  the two old failures. **The suite that fits the present design is `~/sss-design-shots/e2e-sss-design.py`**; `tests/e2e.py` in the repo still expects
+  the scan first and stops there. Not checked: a real phone or iPad. **Waiting for David's yes to go live.**
 - Scaling limits to tell David: the record (`/x/events`, D1) has no user in it, so everybody with the link shares one history; and
   everybody uses his OpenAI key. Fine for him alone, not for many people.
 - Still waiting for David's word: the modern daf page ("daf") or the review questions ("quiz") first.
